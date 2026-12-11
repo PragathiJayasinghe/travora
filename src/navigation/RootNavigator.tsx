@@ -12,6 +12,7 @@ import { CountryDetailsScreen } from '@/features/countries/screens/CountryDetail
 import { hydrateFavorites } from '@/features/countries/store/favoritesSlice';
 import { hydrateJournal } from '@/features/journal/store/journalSlice';
 import { TravelJournalScreen } from '@/features/journal/screens/TravelJournalScreen';
+import { hydratePreferences } from '@/features/profile/store/preferencesSlice';
 import { OnboardingScreen } from '@/features/onboarding';
 import {
   hasCompletedOnboarding,
@@ -43,6 +44,7 @@ export const RootNavigator: React.FC = () => {
     dispatch(restoreSession());
     dispatch(hydrateFavorites());
     dispatch(hydrateJournal());
+    dispatch(hydratePreferences());
     return () => {
       isMounted = false;
     };
@@ -94,7 +96,9 @@ export const RootNavigator: React.FC = () => {
         </>
       ) : (
         <>
-          <Stack.Screen name="Onboarding">{renderOnboarding}</Stack.Screen>
+          {!onboardingDone ? (
+            <Stack.Screen name="Onboarding">{renderOnboarding}</Stack.Screen>
+          ) : null}
           <Stack.Screen
             name="Login"
             component={LoginScreen}
