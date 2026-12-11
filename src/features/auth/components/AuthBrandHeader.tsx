@@ -1,7 +1,6 @@
 import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { TRAVORA_LOGO } from '@/features/onboarding';
-import { spacing } from '@/theme';
 
 /** Intrinsic aspect ratio of assets/images/travora-logo.png (1024 × 357). */
 const LOGO_ASPECT_RATIO = 1024 / 357;
@@ -26,8 +25,8 @@ export const AuthBrandHeader: React.FC = () => (
 
 const styles = StyleSheet.create({
   container: {
-    alignItems: 'flex-start',
-    marginLeft: -spacing.xs,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   logo: {
     width: LOGO_WIDTH,

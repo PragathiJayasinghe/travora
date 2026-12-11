@@ -12,7 +12,7 @@ import {
   Divider,
   ScreenContainer,
 } from '@/components';
-import { spacing } from '@/theme';
+import { layout, spacing } from '@/theme';
 import { AuthBrandHeader } from './AuthBrandHeader';
 import { InlineLink } from './InlineLink';
 
@@ -62,14 +62,19 @@ export const AuthScreenLayout: React.FC<AuthScreenLayoutProps> = ({
       >
         <View style={styles.inner}>
           <View style={styles.headerRow}>
-            {showBackButton && onBackPress ? (
-              <BackButton
-                onPress={onBackPress}
-                accessibilityLabel="Back to Sign In"
-                style={styles.backButton}
-              />
-            ) : null}
-            <AuthBrandHeader />
+            <View style={styles.headerSideSlot}>
+              {showBackButton && onBackPress ? (
+                <BackButton
+                  onPress={onBackPress}
+                  accessibilityLabel="Back to Sign In"
+                  style={styles.backButton}
+                />
+              ) : null}
+            </View>
+            <View style={styles.headerCenterSlot}>
+              <AuthBrandHeader />
+            </View>
+            <View style={styles.headerSideSlot} />
           </View>
 
           <View style={styles.welcome}>
@@ -112,10 +117,20 @@ const styles = StyleSheet.create({
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  headerSideSlot: {
+    width: layout.minTouchTarget,
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+  },
+  headerCenterSlot: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   backButton: {
     marginLeft: -spacing.sm,
-    marginRight: spacing.sm,
   },
   welcome: {
     marginTop: spacing.xl,
