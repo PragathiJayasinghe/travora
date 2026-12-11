@@ -1,4 +1,7 @@
 {
   "name": "Travora",
-  "displayName": "Travora"
+  "displayName": "Travora",
+  "plugins": [
+    "expo-font"
+  ]
 }
