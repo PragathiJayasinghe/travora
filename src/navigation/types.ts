@@ -20,6 +20,7 @@ export type RootStackParamList = {
   ForgotPassword: undefined;
   MainTabs: NavigatorScreenParams<MainTabParamList> | undefined;
   CountryDetails: { cca3: string };
+  TravelJournal: { cca3: string };
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> =

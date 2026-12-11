@@ -11,6 +11,9 @@ export const REST_COUNTRIES_BASE_URL = 'https://restcountries.com/v3.1/';
 const COUNTRIES_FIELDS =
   'name,flags,cca2,cca3,capital,region,subregion,population,languages,currencies,continents';
 
+const COUNTRY_DETAILS_FIELDS =
+  'name,flags,cca2,cca3,capital,region,subregion,population,languages,currencies,timezones,continents,car,idd';
+
 /**
  * Deterministic popular country codes (Japan, Iceland, Portugal, Morocco,
  * New Zealand, Italy) matched against live REST Countries API records.
@@ -38,6 +41,26 @@ export function countryCodeToFlagEmoji(cca2: string): string {
   return String.fromCodePoint(...codePoints);
 }
 
+function extractCallingCode(item: RestCountryApiItem): string | null {
+  const root = item.idd?.root?.trim();
+  if (!root) {
+    return null;
+  }
+  const suffixes = item.idd?.suffixes;
+  if (suffixes && suffixes.length === 1 && suffixes[0]) {
+    return `${root}${suffixes[0]}`;
+  }
+  return root;
+}
+
+function capitalize(value?: string): string | null {
+  const trimmed = value?.trim();
+  if (!trimmed) {
+    return null;
+  }
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase();
+}
+
 export function normalizeCountry(item: RestCountryApiItem): Country {
   const currencies = item.currencies
     ? Object.entries(item.currencies).map(([code, currency]) => ({
@@ -59,6 +82,9 @@ export function normalizeCountry(item: RestCountryApiItem): Country {
     languages: item.languages ? Object.values(item.languages) : [],
     currencies,
     continents: item.continents ?? [],
+    timezones: item.timezones ?? [],
+    drivingSide: capitalize(item.car?.side),
+    callingCode: extractCallingCode(item),
     flagUrl: item.flags?.png ?? '',
     flagAlt: item.flags?.alt ?? `Flag of ${item.name.common}`,
     flagEmoji: countryCodeToFlagEmoji(item.cca2),
@@ -94,10 +120,21 @@ export const countriesApi = createApi({
       transformResponse: (response: RestCountryApiItem[]) =>
         deduplicateAndSortCountries(Array.isArray(response) ? response : []),
     }),
+    getCountryByCode: builder.query<Country, string>({
+      query: (cca3) =>
+        `alpha/${encodeURIComponent(cca3)}?fields=${COUNTRY_DETAILS_FIELDS}`,
+      transformResponse: (
+        response: RestCountryApiItem | RestCountryApiItem[],
+      ) => {
+        const record = Array.isArray(response) ? response[0] : response;
+        return normalizeCountry(record);
+      },
+    }),
   }),
 });
 
-export const { useGetAllCountriesQuery } = countriesApi;
+export const { useGetAllCountriesQuery, useGetCountryByCodeQuery } =
+  countriesApi;
 
 /** Deterministically selects the featured destination from real API data. */
 export function selectFeaturedCountry(

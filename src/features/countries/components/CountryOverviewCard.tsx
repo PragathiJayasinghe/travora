@@ -1,0 +1,67 @@
+import React, { ComponentProps } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { AppCard, AppText, CaptionText } from '@/components';
+import { colors, radius, spacing } from '@/theme';
+
+type FeatherIconName = ComponentProps<typeof Feather>['name'];
+
+export interface CountryOverviewCardProps {
+  icon: FeatherIconName;
+  label: string;
+  value: string;
+  subtitle?: string | null;
+}
+
+export const CountryOverviewCard: React.FC<CountryOverviewCardProps> = ({
+  icon,
+  label,
+  value,
+  subtitle,
+}) => (
+  <AppCard padding="md" borderRadiusSize="lg" shadow="sm" style={styles.card}>
+    <View style={styles.iconCircle}>
+      <Feather name={icon} size={18} color={colors.primary} />
+    </View>
+    <CaptionText color="textSecondary" numberOfLines={1} style={styles.label}>
+      {label}
+    </CaptionText>
+    <AppText
+      variant="body"
+      color="textPrimary"
+      numberOfLines={2}
+      style={styles.value}
+    >
+      {value}
+    </AppText>
+    {subtitle ? (
+      <CaptionText color="textMuted" numberOfLines={1} style={styles.subtitle}>
+        {subtitle}
+      </CaptionText>
+    ) : null}
+  </AppCard>
+);
+
+const styles = StyleSheet.create({
+  card: {
+    flex: 1,
+  },
+  iconCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.md,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.sm + 2,
+  },
+  label: {
+    marginBottom: spacing.xs,
+  },
+  value: {
+    fontWeight: '600',
+  },
+  subtitle: {
+    marginTop: spacing.xs,
+  },
+});

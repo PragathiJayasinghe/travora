@@ -4,28 +4,29 @@ import { AppHeader, EmptyState, ScreenContainer } from '@/components';
 import type { RootStackScreenProps } from '@/navigation/types';
 
 /**
- * Placeholder route for Country Details. Receives only the country `cca3`
- * identifier and will be replaced with the full details screen in a later task.
+ * Placeholder route for Personal Travel Journal (Notes & Photos).
+ * Receives only the country `cca3` identifier.
  */
-export const CountryDetailsPlaceholderScreen: React.FC<
-  RootStackScreenProps<'CountryDetails'>
+export const TravelJournalPlaceholderScreen: React.FC<
+  RootStackScreenProps<'TravelJournal'>
 > = ({ route, navigation }) => {
   const { cca3 } = route.params;
 
   return (
-    <ScreenContainer padded={false} testID="country-details-screen">
+    <ScreenContainer padded={false} testID="travel-journal-screen">
       <AppHeader
-        title={`Country: ${cca3}`}
+        title="Travel Journal"
+        subtitle={cca3}
         showBackButton
         onBackPress={navigation.goBack}
         bordered
       />
       <View style={styles.body}>
         <EmptyState
-          icon="map"
-          title={`Country Details (${cca3})`}
-          description="Detailed country facts, travel tips and photo gallery will appear here."
-          actionLabel="Back to Explore"
+          icon="book-open"
+          title={`Travel Journal (${cca3})`}
+          description="Attach personal travel notes and favourite memories here in the next milestone."
+          actionLabel="Back to Country"
           onActionPress={navigation.goBack}
         />
       </View>

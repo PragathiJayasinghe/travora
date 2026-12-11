@@ -1,13 +1,35 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import {
+  loadFavoriteIds,
+  saveFavoriteIds,
+} from '@/storage/favoritesStorage';
 
 export interface FavoritesState {
   /** ISO 3166-1 alpha-3 country codes (`cca3`) saved as favourites. */
   ids: string[];
+  hydrated: boolean;
 }
 
 export const initialFavoritesState: FavoritesState = {
   ids: [],
+  hydrated: false,
 };
+
+type StateWithFavorites = { favorites: FavoritesState };
+
+export const hydrateFavorites = createAsyncThunk<string[]>(
+  'favorites/hydrate',
+  async () => loadFavoriteIds(),
+);
+
+export const toggleFavoriteAndPersist = createAsyncThunk<
+  void,
+  string,
+  { state: StateWithFavorites }
+>('favorites/toggleAndPersist', async (cca3, { dispatch, getState }) => {
+  dispatch(toggleFavorite(cca3));
+  await saveFavoriteIds(getState().favorites.ids);
+});
 
 const favoritesSlice = createSlice({
   name: 'favorites',
@@ -26,12 +48,16 @@ const favoritesSlice = createSlice({
       state.ids = [];
     },
   },
+  extraReducers: (builder) => {
+    builder.addCase(hydrateFavorites.fulfilled, (state, action) => {
+      state.ids = action.payload;
+      state.hydrated = true;
+    });
+  },
 });
 
 export const { toggleFavorite, clearFavorites } = favoritesSlice.actions;
 export const favoritesReducer = favoritesSlice.reducer;
-
-type StateWithFavorites = { favorites: FavoritesState };
 
 export const selectFavoriteIds = (state: StateWithFavorites) =>
   state.favorites.ids;

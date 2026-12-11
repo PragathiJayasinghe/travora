@@ -29,9 +29,19 @@ export interface RestCountryCurrency {
   symbol?: string;
 }
 
+export interface RestCountryCar {
+  side?: string;
+}
+
+export interface RestCountryIdd {
+  root?: string;
+  suffixes?: string[];
+}
+
 /**
  * Raw response shape from:
- * GET https://restcountries.com/v3.1/all?fields=name,flags,cca2,cca3,capital,region,subregion,population,languages,currencies,continents
+ * GET https://restcountries.com/v3.1/all?fields=...
+ * GET https://restcountries.com/v3.1/alpha/{code}?fields=...
  */
 export interface RestCountryApiItem {
   name: RestCountryName;
@@ -45,6 +55,9 @@ export interface RestCountryApiItem {
   languages?: Record<string, string>;
   currencies?: Record<string, RestCountryCurrency>;
   continents?: string[];
+  timezones?: string[];
+  car?: RestCountryCar;
+  idd?: RestCountryIdd;
 }
 
 export interface CountryCurrency {
@@ -66,6 +79,9 @@ export interface Country {
   languages: string[];
   currencies: CountryCurrency[];
   continents: string[];
+  timezones: string[];
+  drivingSide: string | null;
+  callingCode: string | null;
   flagUrl: string;
   flagAlt: string;
   flagEmoji: string;

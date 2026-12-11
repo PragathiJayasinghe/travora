@@ -28,7 +28,10 @@ import { ExploreFeaturedCard } from '../components/ExploreFeaturedCard';
 import { ExploreHeader } from '../components/ExploreHeader';
 import { PopularCountriesSection } from '../components/PopularCountriesSection';
 import { RegionCard } from '../components/RegionCard';
-import { selectFavoriteIds, toggleFavorite } from '../store/favoritesSlice';
+import {
+  selectFavoriteIds,
+  toggleFavoriteAndPersist,
+} from '../store/favoritesSlice';
 import { RegionName, RegionSummary } from '../types/country.types';
 
 const FEATURED_DESTINATION_IMAGE: ImageSourcePropType = require('../../../../assets/images/featured-japan.jpg');
@@ -95,7 +98,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
 
   const handleToggleFavorite = useCallback(
     (cca3: string) => {
-      dispatch(toggleFavorite(cca3));
+      dispatch(toggleFavoriteAndPersist(cca3));
     },
     [dispatch],
   );

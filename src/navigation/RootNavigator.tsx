@@ -8,7 +8,9 @@ import {
   restoreSession,
   selectAuth,
 } from '@/features/auth';
-import { CountryDetailsPlaceholderScreen } from '@/features/countries/screens/CountryDetailsPlaceholderScreen';
+import { CountryDetailsScreen } from '@/features/countries/screens/CountryDetailsScreen';
+import { hydrateFavorites } from '@/features/countries/store/favoritesSlice';
+import { TravelJournalPlaceholderScreen } from '@/features/journal/screens/TravelJournalPlaceholderScreen';
 import { OnboardingScreen } from '@/features/onboarding';
 import {
   hasCompletedOnboarding,
@@ -38,6 +40,7 @@ export const RootNavigator: React.FC = () => {
       }
     });
     dispatch(restoreSession());
+    dispatch(hydrateFavorites());
     return () => {
       isMounted = false;
     };
@@ -80,7 +83,11 @@ export const RootNavigator: React.FC = () => {
           <Stack.Screen name="MainTabs" component={MainTabs} />
           <Stack.Screen
             name="CountryDetails"
-            component={CountryDetailsPlaceholderScreen}
+            component={CountryDetailsScreen}
+          />
+          <Stack.Screen
+            name="TravelJournal"
+            component={TravelJournalPlaceholderScreen}
           />
         </>
       ) : (

@@ -45,6 +45,9 @@ export const SAMPLE_REST_COUNTRIES: RestCountryApiItem[] = [
     languages: { jpn: 'Japanese' },
     currencies: { JPY: { name: 'Japanese yen', symbol: '¥' } },
     continents: ['Asia'],
+    timezones: ['UTC+09:00'],
+    car: { side: 'left' },
+    idd: { root: '+8', suffixes: ['1'] },
   },
   {
     name: { common: 'Iceland', official: 'Iceland' },
@@ -58,6 +61,9 @@ export const SAMPLE_REST_COUNTRIES: RestCountryApiItem[] = [
     languages: { isl: 'Icelandic' },
     currencies: { ISK: { name: 'Icelandic króna', symbol: 'kr' } },
     continents: ['Europe'],
+    timezones: ['UTC'],
+    car: { side: 'right' },
+    idd: { root: '+3', suffixes: ['54'] },
   },
   {
     name: { common: 'Portugal', official: 'Portuguese Republic' },
@@ -71,6 +77,9 @@ export const SAMPLE_REST_COUNTRIES: RestCountryApiItem[] = [
     languages: { por: 'Portuguese' },
     currencies: { EUR: { name: 'Euro', symbol: '€' } },
     continents: ['Europe'],
+    timezones: ['UTC-01:00', 'UTC'],
+    car: { side: 'right' },
+    idd: { root: '+3', suffixes: ['51'] },
   },
   {
     name: { common: 'Morocco', official: 'Kingdom of Morocco' },

@@ -38,6 +38,11 @@ async function openSearchScreen() {
     if (url.includes('restcountries.com/v3.1/all')) {
       return Promise.resolve(mockResponse({ body: SAMPLE_REST_COUNTRIES }));
     }
+    if (url.includes('restcountries.com/v3.1/alpha/')) {
+      const code = url.split('/alpha/')[1].split('?')[0];
+      const match = SAMPLE_REST_COUNTRIES.find((c) => c.cca3 === code);
+      return Promise.resolve(mockResponse({ body: match ?? SAMPLE_REST_COUNTRIES[0] }));
+    }
     return Promise.resolve(mockResponse({ status: 404, body: {} }));
   });
 
@@ -132,9 +137,9 @@ describe('Search / Discover Screen', () => {
     await ReactTestRenderer.act(async () => {
       portugalCard.props.onPress();
     });
-    await flush();
+    await flush(5);
 
     expect(queryByTestId(root, 'country-details-screen')).not.toBeNull();
-    expect(hasText(root, 'Country Details (PRT)')).toBe(true);
+    expect(hasText(root, 'Portuguese Republic')).toBe(true);
   });
 });

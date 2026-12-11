@@ -1,5 +1,6 @@
 export { HomeScreen } from './screens/HomeScreen';
 export { SearchScreen } from './screens/SearchScreen';
+export { CountryDetailsScreen } from './screens/CountryDetailsScreen';
 export {
   filterCountries,
   REGION_FILTER_OPTIONS,
@@ -9,6 +10,7 @@ export type { RegionFilterOption } from './utils/countryFilters';
 export {
   countriesApi,
   useGetAllCountriesQuery,
+  useGetCountryByCodeQuery,
   selectFeaturedCountry,
   selectPopularCountries,
   selectRegionSummaries,
@@ -17,7 +19,9 @@ export {
 } from './api/countriesApi';
 export {
   favoritesReducer,
+  hydrateFavorites,
   toggleFavorite,
+  toggleFavoriteAndPersist,
   clearFavorites,
   selectFavoriteIds,
   selectIsFavorite,

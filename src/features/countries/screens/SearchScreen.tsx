@@ -22,7 +22,10 @@ import { colors, layout, spacing } from '@/theme';
 import { useGetAllCountriesQuery } from '../api/countriesApi';
 import { ExploreCountryCard } from '../components/ExploreCountryCard';
 import { RegionFilterChip } from '../components/RegionFilterChip';
-import { selectFavoriteIds, toggleFavorite } from '../store/favoritesSlice';
+import {
+  selectFavoriteIds,
+  toggleFavoriteAndPersist,
+} from '../store/favoritesSlice';
 import { Country } from '../types/country.types';
 import {
   CURATED_COUNTRY_IMAGES,
@@ -79,7 +82,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
 
   const handleToggleFavorite = useCallback(
     (cca3: string) => {
-      dispatch(toggleFavorite(cca3));
+      dispatch(toggleFavoriteAndPersist(cca3));
     },
     [dispatch],
   );
