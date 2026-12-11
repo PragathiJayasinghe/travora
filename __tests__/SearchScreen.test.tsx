@@ -35,13 +35,15 @@ async function openSearchScreen() {
     if (url.includes('dummyjson.com/auth/me')) {
       return Promise.resolve(mockResponse({ body: EMILY_LOGIN_RESPONSE }));
     }
-    if (url.includes('restcountries.com/v3.1/all')) {
+    if (url.includes('apicountries.com/countries')) {
       return Promise.resolve(mockResponse({ body: SAMPLE_REST_COUNTRIES }));
     }
-    if (url.includes('restcountries.com/v3.1/alpha/')) {
+    if (url.includes('apicountries.com/alpha/')) {
       const code = url.split('/alpha/')[1].split('?')[0];
-      const match = SAMPLE_REST_COUNTRIES.find((c) => c.cca3 === code);
-      return Promise.resolve(mockResponse({ body: match ?? SAMPLE_REST_COUNTRIES[0] }));
+      const match = SAMPLE_REST_COUNTRIES.find((c) => c.alpha3Code === code);
+      return Promise.resolve(
+        mockResponse({ body: match ?? SAMPLE_REST_COUNTRIES[0] }),
+      );
     }
     return Promise.resolve(mockResponse({ status: 404, body: {} }));
   });
@@ -140,6 +142,6 @@ describe('Search / Discover Screen', () => {
     await flush(5);
 
     expect(queryByTestId(root, 'country-details-screen')).not.toBeNull();
-    expect(hasText(root, 'Portuguese Republic')).toBe(true);
+    expect(hasText(root, 'Lisbon')).toBe(true);
   });
 });

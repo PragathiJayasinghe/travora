@@ -1,22 +1,20 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import {
+  ApiCountryItem,
   Country,
   EXPLORE_REGIONS,
   RegionSummary,
-  RestCountryApiItem,
 } from '../types/country.types';
 
-export const REST_COUNTRIES_BASE_URL = 'https://restcountries.com/v3.1/';
-
-const COUNTRIES_FIELDS =
-  'name,flags,cca2,cca3,capital,region,subregion,population,languages,currencies,continents';
-
-const COUNTRY_DETAILS_FIELDS =
-  'name,flags,cca2,cca3,capital,region,subregion,population,languages,currencies,timezones,continents,car,idd';
+/**
+ * Keyless public countries API (used because restcountries.com v3.1 was
+ * deprecated in favour of API-key-gated v5).
+ */
+export const COUNTRIES_API_BASE_URL = 'https://www.apicountries.com/';
 
 /**
  * Deterministic popular country codes (Japan, Iceland, Portugal, Morocco,
- * New Zealand, Italy) matched against live REST Countries API records.
+ * New Zealand, Italy) matched against live API records.
  */
 export const POPULAR_COUNTRY_CODES: readonly string[] = [
   'JPN',
@@ -41,66 +39,63 @@ export function countryCodeToFlagEmoji(cca2: string): string {
   return String.fromCodePoint(...codePoints);
 }
 
-function extractCallingCode(item: RestCountryApiItem): string | null {
-  const root = item.idd?.root?.trim();
-  if (!root) {
+function extractCallingCode(callingCodes?: string[]): string | null {
+  const first = callingCodes?.find((code) => code.trim().length > 0)?.trim();
+  if (!first) {
     return null;
   }
-  const suffixes = item.idd?.suffixes;
-  if (suffixes && suffixes.length === 1 && suffixes[0]) {
-    return `${root}${suffixes[0]}`;
-  }
-  return root;
+  return first.startsWith('+') ? first : `+${first}`;
 }
 
-function capitalize(value?: string): string | null {
-  const trimmed = value?.trim();
-  if (!trimmed) {
-    return null;
-  }
-  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase();
-}
+export function normalizeCountry(item: ApiCountryItem): Country {
+  const currencies = (item.currencies ?? [])
+    .filter((currency) => Boolean(currency.code && currency.name))
+    .map((currency) => ({
+      code: currency.code,
+      name: currency.name,
+      symbol: currency.symbol,
+    }));
 
-export function normalizeCountry(item: RestCountryApiItem): Country {
-  const currencies = item.currencies
-    ? Object.entries(item.currencies).map(([code, currency]) => ({
-        code,
-        name: currency.name,
-        symbol: currency.symbol,
-      }))
-    : [];
+  const languages = (item.languages ?? [])
+    .map((language) => language.name)
+    .filter((name): name is string => Boolean(name));
+
+  const cca2 = item.alpha2Code ?? '';
+  const cca3 = item.alpha3Code ?? '';
+  const flagUrl =
+    item.flags?.png ||
+    (cca2 ? `https://flagcdn.com/w320/${cca2.toLowerCase()}.png` : '');
 
   return {
-    cca2: item.cca2,
-    cca3: item.cca3,
-    name: item.name.common,
-    officialName: item.name.official,
-    capital: item.capital?.[0] ?? null,
+    cca2,
+    cca3,
+    name: item.name,
+    officialName: item.nativeName?.trim() || item.name,
+    capital: item.capital?.trim() || null,
     region: item.region,
-    subregion: item.subregion ?? null,
+    subregion: item.subregion?.trim() || null,
     population: item.population ?? 0,
-    languages: item.languages ? Object.values(item.languages) : [],
+    languages,
     currencies,
-    continents: item.continents ?? [],
     timezones: item.timezones ?? [],
-    drivingSide: capitalize(item.car?.side),
-    callingCode: extractCallingCode(item),
-    flagUrl: item.flags?.png ?? '',
-    flagAlt: item.flags?.alt ?? `Flag of ${item.name.common}`,
-    flagEmoji: countryCodeToFlagEmoji(item.cca2),
+    drivingSide: null,
+    callingCode: extractCallingCode(item.callingCodes),
+    flagUrl,
+    flagAlt: `Flag of ${item.name}`,
+    flagEmoji: countryCodeToFlagEmoji(cca2),
   };
 }
 
 export function deduplicateAndSortCountries(
-  items: RestCountryApiItem[],
+  items: ApiCountryItem[],
 ): Country[] {
   const seen = new Map<string, Country>();
 
   for (const item of items) {
-    if (!item.cca3 || !item.name?.common || seen.has(item.cca3)) {
+    if (!item.alpha3Code || !item.name || seen.has(item.alpha3Code)) {
       continue;
     }
-    seen.set(item.cca3, normalizeCountry(item));
+    seen.set(item.alpha3Code, normalizeCountry(item));
   }
 
   return Array.from(seen.values()).sort((a, b) =>
@@ -111,21 +106,18 @@ export function deduplicateAndSortCountries(
 export const countriesApi = createApi({
   reducerPath: 'countriesApi',
   baseQuery: fetchBaseQuery({
-    baseUrl: REST_COUNTRIES_BASE_URL,
+    baseUrl: COUNTRIES_API_BASE_URL,
   }),
   keepUnusedDataFor: 300,
   endpoints: (builder) => ({
     getAllCountries: builder.query<Country[], void>({
-      query: () => `all?fields=${COUNTRIES_FIELDS}`,
-      transformResponse: (response: RestCountryApiItem[]) =>
+      query: () => 'countries',
+      transformResponse: (response: ApiCountryItem[]) =>
         deduplicateAndSortCountries(Array.isArray(response) ? response : []),
     }),
     getCountryByCode: builder.query<Country, string>({
-      query: (cca3) =>
-        `alpha/${encodeURIComponent(cca3)}?fields=${COUNTRY_DETAILS_FIELDS}`,
-      transformResponse: (
-        response: RestCountryApiItem | RestCountryApiItem[],
-      ) => {
+      query: (cca3) => `alpha/${encodeURIComponent(cca3)}`,
+      transformResponse: (response: ApiCountryItem | ApiCountryItem[]) => {
         const record = Array.isArray(response) ? response[0] : response;
         return normalizeCountry(record);
       },
@@ -183,7 +175,7 @@ export function selectPopularCountries(
   return selected;
 }
 
-/** Computes live region counts from REST Countries API data. */
+/** Computes live region counts from API data. */
 export function selectRegionSummaries(
   countries: readonly Country[],
 ): RegionSummary[] {

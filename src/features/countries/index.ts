@@ -27,9 +27,9 @@ export {
   selectIsFavorite,
 } from './store/favoritesSlice';
 export type {
+  ApiCountryItem,
   Country,
   CountryCurrency,
   RegionName,
   RegionSummary,
-  RestCountryApiItem,
 } from './types/country.types';
