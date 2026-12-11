@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FavouritesPlaceholderScreen } from '@/features/countries/screens/FavouritesPlaceholderScreen';
 import { HomeScreen } from '@/features/countries/screens/HomeScreen';
 import { ProfilePlaceholderScreen } from '@/features/countries/screens/ProfilePlaceholderScreen';
-import { SearchPlaceholderScreen } from '@/features/countries/screens/SearchPlaceholderScreen';
+import { SearchScreen } from '@/features/countries/screens/SearchScreen';
 import { colors, fontFamilies, spacing } from '@/theme';
 import type { MainTabParamList } from './types';
 
@@ -62,7 +62,7 @@ export const MainTabs: React.FC = () => {
       />
       <Tab.Screen
         name="Search"
-        component={SearchPlaceholderScreen}
+        component={SearchScreen}
         options={{ tabBarButtonTestID: 'tab-search' }}
       />
       <Tab.Screen

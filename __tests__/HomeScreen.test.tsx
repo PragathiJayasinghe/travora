@@ -127,7 +127,10 @@ describe('Home / Explore Screen', () => {
     await flush();
 
     expect(queryByTestId(root, 'search-tab-screen')).not.toBeNull();
-    expect(hasText(root, 'Region: Europe')).toBe(true);
+    expect(
+      byTestId(root, 'region-chip-Europe').props.accessibilityState.selected,
+    ).toBe(true);
+    expect(hasText(root, '3 countries')).toBe(true);
   });
 
   it('navigates to Search when tapping the search bar', async () => {
