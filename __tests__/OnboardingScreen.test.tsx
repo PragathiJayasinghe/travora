@@ -2,26 +2,6 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import { OnboardingScreen, ONBOARDING_SLIDES } from '@/features/onboarding';
 
-jest.mock('react-native-safe-area-context', () => {
-  const { View } = require('react-native');
-  return {
-    SafeAreaView: ({
-      children,
-      ...props
-    }: {
-      children: React.ReactNode;
-      testID?: string;
-    }) => <View {...props}>{children}</View>,
-  };
-});
-
-jest.mock('@expo/vector-icons', () => {
-  const { Text } = require('react-native');
-  return {
-    Feather: ({ name }: { name: string }) => <Text>{name}</Text>,
-  };
-});
-
 describe('OnboardingScreen', () => {
   it('renders all 3 onboarding screens and navigates via pagination dots, Next, and Get Started', async () => {
     const onComplete = jest.fn();

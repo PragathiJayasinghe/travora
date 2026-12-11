@@ -1,59 +1,48 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React from 'react';
 import { StatusBar } from 'react-native';
+import { DefaultTheme, NavigationContainer, Theme } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Provider } from 'react-redux';
 import { LoadingIndicator } from '@/components';
-import { OnboardingScreen } from '@/features/onboarding';
 import { useAppFonts } from '@/hooks/useAppFonts';
-import { AuthEntryPlaceholder } from '@/screens/AuthEntryPlaceholder';
-import {
-  hasCompletedOnboarding,
-  resetOnboardingStatus,
-  setOnboardingCompleted,
-} from '@/storage/onboardingStorage';
+import { RootNavigator } from '@/navigation/RootNavigator';
+import { store as defaultStore, AppStore } from '@/store';
+import { colors } from '@/theme';
 
-function App(): React.ReactElement {
+const navigationTheme: Theme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    primary: colors.primary,
+    background: colors.background,
+    card: colors.surface,
+    text: colors.textPrimary,
+    border: colors.border,
+    notification: colors.accent,
+  },
+};
+
+export interface AppProps {
+  /** Allows tests to inject an isolated store. */
+  store?: AppStore;
+}
+
+function App({ store = defaultStore }: AppProps): React.ReactElement {
   const { fontsLoaded } = useAppFonts();
-  const [onboardingChecked, setOnboardingChecked] = useState(false);
-  const [isOnboardingComplete, setIsOnboardingComplete] = useState(false);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    hasCompletedOnboarding().then((completed) => {
-      if (isMounted) {
-        setIsOnboardingComplete(completed);
-        setOnboardingChecked(true);
-      }
-    });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  const handleOnboardingComplete = useCallback(async () => {
-    await setOnboardingCompleted();
-    setIsOnboardingComplete(true);
-  }, []);
-
-  const handleReplayOnboarding = useCallback(async () => {
-    await resetOnboardingStatus();
-    setIsOnboardingComplete(false);
-  }, []);
-
-  const isReady = fontsLoaded && onboardingChecked;
 
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle="dark-content" />
-      {!isReady ? (
-        <LoadingIndicator fullScreen message="Preparing Travora..." />
-      ) : isOnboardingComplete ? (
-        <AuthEntryPlaceholder onReplayOnboarding={handleReplayOnboarding} />
-      ) : (
-        <OnboardingScreen onComplete={handleOnboardingComplete} />
-      )}
-    </SafeAreaProvider>
+    <Provider store={store}>
+      <SafeAreaProvider>
+        <StatusBar barStyle="dark-content" />
+        {fontsLoaded ? (
+          <NavigationContainer theme={navigationTheme}>
+            <RootNavigator />
+          </NavigationContainer>
+        ) : (
+          <LoadingIndicator fullScreen message="Preparing Travora..." />
+        )}
+      </SafeAreaProvider>
+    </Provider>
   );
 }
 

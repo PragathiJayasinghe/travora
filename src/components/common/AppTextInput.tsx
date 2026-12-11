@@ -4,6 +4,7 @@ import {
   StyleProp,
   StyleSheet,
   TextInput,
+  TextInputInstance,
   TextInputProps,
   View,
   ViewStyle,
@@ -15,7 +16,11 @@ import { AppText, CaptionText } from './AppText';
 type FeatherIconName = ComponentProps<typeof Feather>['name'];
 
 export interface AppTextInputProps extends TextInputProps {
+  /** Forwarded to the underlying TextInput (React 19 ref-as-prop), e.g. to move focus between fields. */
+  ref?: React.Ref<TextInputInstance>;
   label?: string;
+  /** Optional element rendered on the right side of the label row (e.g. a "Forgot password?" link). */
+  labelAccessory?: React.ReactNode;
   helperText?: string;
   error?: string;
   leadingIcon?: FeatherIconName;
@@ -30,6 +35,7 @@ export interface AppTextInputProps extends TextInputProps {
 
 export const AppTextInput: React.FC<AppTextInputProps> = ({
   label,
+  labelAccessory,
   helperText,
   error,
   leadingIcon,
@@ -64,10 +70,17 @@ export const AppTextInput: React.FC<AppTextInputProps> = ({
 
   return (
     <View style={[styles.container, containerStyle]}>
-      {label ? (
-        <AppText variant="bodySmall" color="textPrimary" style={styles.label}>
-          {label}
-        </AppText>
+      {label || labelAccessory ? (
+        <View style={styles.labelRow}>
+          {label ? (
+            <AppText variant="bodySmall" color="textPrimary" style={styles.label}>
+              {label}
+            </AppText>
+          ) : (
+            <View />
+          )}
+          {labelAccessory}
+        </View>
       ) : null}
 
       <View
@@ -165,8 +178,14 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
   },
-  label: {
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: spacing.xs + 2,
+  },
+  label: {
+    flexShrink: 1,
   },
   inputWrapper: {
     minHeight: layout.inputHeight,
