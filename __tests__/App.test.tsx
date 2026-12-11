@@ -11,6 +11,7 @@ import {
   hasText,
   mockResponse,
   queryByTestId,
+  SAMPLE_REST_COUNTRIES,
 } from '../test/testUtils';
 
 const mockedAsyncStorage = AsyncStorage as jest.Mocked<typeof AsyncStorage>;
@@ -89,7 +90,9 @@ describe('Onboarding → Login → Home flow', () => {
 
   it('restores a stored session straight into Home', async () => {
     mockedSecureStore.getItemAsync.mockResolvedValue('stored-token');
-    fetchMock.mockResolvedValueOnce(mockResponse({ body: EMILY_LOGIN_RESPONSE }));
+    fetchMock
+      .mockResolvedValueOnce(mockResponse({ body: EMILY_LOGIN_RESPONSE }))
+      .mockResolvedValueOnce(mockResponse({ body: SAMPLE_REST_COUNTRIES }));
 
     const root = await renderApp();
 
@@ -110,7 +113,9 @@ describe('LoginScreen', () => {
   });
 
   it('signs in, stores tokens in SecureStore only, and navigates to Home', async () => {
-    fetchMock.mockResolvedValueOnce(mockResponse({ body: EMILY_LOGIN_RESPONSE }));
+    fetchMock
+      .mockResolvedValueOnce(mockResponse({ body: EMILY_LOGIN_RESPONSE }))
+      .mockResolvedValueOnce(mockResponse({ body: SAMPLE_REST_COUNTRIES }));
     const root = await renderApp();
 
     await type(root, 'login-identifier-input', 'emilys');
@@ -137,7 +142,8 @@ describe('LoginScreen', () => {
           },
         }),
       )
-      .mockResolvedValueOnce(mockResponse({ body: EMILY_LOGIN_RESPONSE }));
+      .mockResolvedValueOnce(mockResponse({ body: EMILY_LOGIN_RESPONSE }))
+      .mockResolvedValueOnce(mockResponse({ body: SAMPLE_REST_COUNTRIES }));
     const root = await renderApp();
 
     await type(root, 'login-identifier-input', 'emily.johnson@x.dummyjson.com');
@@ -200,6 +206,9 @@ describe('LoginScreen', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
     await ReactTestRenderer.act(async () => {
+      fetchMock.mockResolvedValueOnce(
+        mockResponse({ body: SAMPLE_REST_COUNTRIES }),
+      );
       resolveLogin(mockResponse({ body: EMILY_LOGIN_RESPONSE }));
     });
     await flush();
