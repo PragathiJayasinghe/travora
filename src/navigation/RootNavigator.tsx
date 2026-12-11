@@ -8,7 +8,7 @@ import {
   restoreSession,
   selectAuth,
 } from '@/features/auth';
-import { HomePlaceholderScreen } from '@/features/home/screens/HomePlaceholderScreen';
+import { CountryDetailsPlaceholderScreen } from '@/features/countries/screens/CountryDetailsPlaceholderScreen';
 import { OnboardingScreen } from '@/features/onboarding';
 import {
   hasCompletedOnboarding,
@@ -16,15 +16,14 @@ import {
 } from '@/storage/onboardingStorage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { colors } from '@/theme';
+import { MainTabs } from './MainTabs';
 import type { RootStackParamList, RootStackScreenProps } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 /**
- * Flow: Onboarding (first launch only) → Login → Home.
- * Auth screens and app screens are rendered conditionally on Redux auth
- * state, so a successful sign-in switches to Home automatically and
- * signing out returns to Login.
+ * Flow: Onboarding (first launch only) → Login → MainTabs (Explore / Search /
+ * Favourites / Profile) + CountryDetails.
  */
 export const RootNavigator: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -62,7 +61,7 @@ export const RootNavigator: React.FC = () => {
   }
 
   const initialRouteName: keyof RootStackParamList = isAuthenticated
-    ? 'Home'
+    ? 'MainTabs'
     : onboardingDone
       ? 'Login'
       : 'Onboarding';
@@ -77,7 +76,13 @@ export const RootNavigator: React.FC = () => {
       }}
     >
       {isAuthenticated ? (
-        <Stack.Screen name="Home" component={HomePlaceholderScreen} />
+        <>
+          <Stack.Screen name="MainTabs" component={MainTabs} />
+          <Stack.Screen
+            name="CountryDetails"
+            component={CountryDetailsPlaceholderScreen}
+          />
+        </>
       ) : (
         <>
           <Stack.Screen name="Onboarding">{renderOnboarding}</Stack.Screen>

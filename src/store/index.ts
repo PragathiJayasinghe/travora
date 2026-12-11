@@ -1,11 +1,17 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { authReducer } from '@/features/auth/store/authSlice';
+import { countriesApi } from '@/features/countries/api/countriesApi';
+import { favoritesReducer } from '@/features/countries/store/favoritesSlice';
 
 export function createAppStore() {
   return configureStore({
     reducer: {
       auth: authReducer,
+      favorites: favoritesReducer,
+      [countriesApi.reducerPath]: countriesApi.reducer,
     },
+    middleware: (getDefaultMiddleware) =>
+      getDefaultMiddleware().concat(countriesApi.middleware),
   });
 }
 
