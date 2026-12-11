@@ -152,7 +152,7 @@ describe('FavouritesScreen', () => {
     await flush();
 
     expect(queryByTestId(root, 'travel-journal-screen')).not.toBeNull();
-    expect(hasText(root, 'Travel Journal (JPN)')).toBe(true);
+    expect(hasText(root, 'Japan Journal')).toBe(true);
   });
 
   it('removes a favourite with Undo support without deleting its personal journal notes', async () => {

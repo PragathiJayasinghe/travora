@@ -135,7 +135,7 @@ describe('CountryDetailsScreen', () => {
     await flush();
 
     expect(queryByTestId(root, 'travel-journal-screen')).not.toBeNull();
-    expect(hasText(root, 'Travel Journal (JPN)')).toBe(true);
+    expect(hasText(root, 'Japan Journal')).toBe(true);
   });
 
   it('hydrates persisted favourites on app launch', async () => {

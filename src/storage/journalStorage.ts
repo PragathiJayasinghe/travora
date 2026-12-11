@@ -7,6 +7,7 @@ export interface JournalEntry {
   cca3: string;
   note: string;
   photoUri?: string | null;
+  location?: string;
   createdAt: string;
   updatedAt: string;
 }

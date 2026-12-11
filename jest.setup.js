@@ -38,3 +38,47 @@ jest.mock('@expo/vector-icons', () => {
   const Feather = ({ name }) => React.createElement(Text, null, name);
   return { Feather };
 });
+
+jest.mock('expo-image-picker', () => ({
+  requestMediaLibraryPermissionsAsync: jest.fn(() =>
+    Promise.resolve({ granted: true, status: 'granted' }),
+  ),
+  requestCameraPermissionsAsync: jest.fn(() =>
+    Promise.resolve({ granted: true, status: 'granted' }),
+  ),
+  launchImageLibraryAsync: jest.fn(() =>
+    Promise.resolve({ canceled: true, assets: [] }),
+  ),
+  launchCameraAsync: jest.fn(() =>
+    Promise.resolve({ canceled: true, assets: [] }),
+  ),
+}));
+
+jest.mock('expo-file-system', () => {
+  class MockDirectory {
+    constructor(...parts) {
+      this.uri = parts
+        .map((p) => (typeof p === 'string' ? p : p.uri))
+        .join('/');
+      this.exists = true;
+    }
+    create = jest.fn();
+  }
+
+  class MockFile {
+    constructor(...parts) {
+      this.uri = parts
+        .map((p) => (typeof p === 'string' ? p : p.uri))
+        .join('/');
+      this.exists = true;
+    }
+    copy = jest.fn();
+    delete = jest.fn();
+  }
+
+  return {
+    Paths: { document: { uri: 'file:///mock-documents' } },
+    Directory: MockDirectory,
+    File: MockFile,
+  };
+});

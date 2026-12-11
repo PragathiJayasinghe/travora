@@ -11,7 +11,7 @@ import {
 import { CountryDetailsScreen } from '@/features/countries/screens/CountryDetailsScreen';
 import { hydrateFavorites } from '@/features/countries/store/favoritesSlice';
 import { hydrateJournal } from '@/features/journal/store/journalSlice';
-import { TravelJournalPlaceholderScreen } from '@/features/journal/screens/TravelJournalPlaceholderScreen';
+import { TravelJournalScreen } from '@/features/journal/screens/TravelJournalScreen';
 import { OnboardingScreen } from '@/features/onboarding';
 import {
   hasCompletedOnboarding,
@@ -89,7 +89,7 @@ export const RootNavigator: React.FC = () => {
           />
           <Stack.Screen
             name="TravelJournal"
-            component={TravelJournalPlaceholderScreen}
+            component={TravelJournalScreen}
           />
         </>
       ) : (
