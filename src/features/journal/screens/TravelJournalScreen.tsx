@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import {
@@ -38,7 +38,7 @@ export const TravelJournalScreen: React.FC<TravelJournalScreenProps> = ({
   route,
   navigation,
 }) => {
-  const { cca3 } = route.params;
+  const { cca3, editEntryId } = route.params;
   const dispatch = useAppDispatch();
 
   const isFavorite = useAppSelector((state) => selectIsFavorite(state, cca3));
@@ -50,6 +50,17 @@ export const TravelJournalScreen: React.FC<TravelJournalScreenProps> = ({
 
   const [editingEntry, setEditingEntry] = useState<JournalEntry | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  // Pre-populate the editor when navigated from Country Details in edit mode.
+  useEffect(() => {
+    if (!editEntryId) {
+      return;
+    }
+    const match = entries.find((item) => item.id === editEntryId);
+    if (match) {
+      setEditingEntry(match);
+    }
+  }, [editEntryId, entries]);
 
   const {
     data: country,

@@ -1,9 +1,11 @@
 import React from 'react';
+import { Alert, Image } from 'react-native';
 import ReactTestRenderer from 'react-test-renderer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import App from '../App';
 import { createAppStore } from '@/store';
+import { JournalEntriesByCountry } from '@/storage/journalStorage';
 import {
   byTestId,
   EMILY_LOGIN_RESPONSE,
@@ -22,6 +24,7 @@ let tree: ReactTestRenderer.ReactTestRenderer | undefined;
 
 async function openCountryDetails(options?: {
   persistedFavorites?: string[];
+  persistedJournal?: JournalEntriesByCountry;
   alphaResponse?: () => Promise<Response>;
 }) {
   mockedAsyncStorage.getItem.mockImplementation((key: string) => {
@@ -32,6 +35,13 @@ async function openCountryDetails(options?: {
       return Promise.resolve(
         options?.persistedFavorites
           ? JSON.stringify(options.persistedFavorites)
+          : null,
+      );
+    }
+    if (key === '@travora/journal_entries') {
+      return Promise.resolve(
+        options?.persistedJournal
+          ? JSON.stringify(options.persistedJournal)
           : null,
       );
     }
@@ -168,5 +178,102 @@ describe('CountryDetailsScreen', () => {
     await flush(5);
 
     expect(queryByTestId(root, 'country-identity-card')).not.toBeNull();
+  });
+
+  it('shows empty memories state when the country has no saved journal entries', async () => {
+    const { root } = await openCountryDetails({
+      persistedFavorites: ['JPN'],
+    });
+
+    expect(queryByTestId(root, 'country-memories-section')).not.toBeNull();
+    expect(hasText(root, 'Your Travel Memories')).toBe(true);
+    expect(hasText(root, 'No memories yet')).toBe(true);
+    expect(hasText(root, 'Create your first memory')).toBe(true);
+  });
+
+  it('displays only country-specific memories with photos and supports editing and deleting directly from Details', async () => {
+    const alertSpy = jest
+      .spyOn(Alert, 'alert')
+      .mockImplementation((_t, _m, buttons) => {
+        const deleteBtn = buttons?.find((b) => b.text === 'Delete');
+        deleteBtn?.onPress?.();
+      });
+
+    const { root, store } = await openCountryDetails({
+      persistedFavorites: ['JPN'],
+      persistedJournal: {
+        JPN: [
+          {
+            id: 'jpn-1',
+            cca3: 'JPN',
+            note: 'Ramen in Shinjuku after landing',
+            location: 'Tokyo',
+            photoUri: 'file:///mock-documents/travora-journal/tokyo.jpg',
+            createdAt: '2026-10-14T10:00:00.000Z',
+            updatedAt: '2026-10-14T10:00:00.000Z',
+          },
+          {
+            id: 'jpn-2',
+            cca3: 'JPN',
+            note: 'Sunrise view of Mount Fuji',
+            location: 'Kawaguchiko',
+            createdAt: '2026-10-15T06:00:00.000Z',
+            updatedAt: '2026-10-15T06:00:00.000Z',
+          },
+        ],
+        ISL: [
+          {
+            id: 'isl-1',
+            cca3: 'ISL',
+            note: 'Northern lights over Reykjavik',
+            createdAt: '2026-11-02T22:00:00.000Z',
+            updatedAt: '2026-11-02T22:00:00.000Z',
+          },
+        ],
+      },
+    });
+
+    // Shows count and Japan memories, never Iceland memories
+    expect(hasText(root, '2 memories')).toBe(true);
+    expect(hasText(root, 'Ramen in Shinjuku after landing')).toBe(true);
+    expect(hasText(root, 'Sunrise view of Mount Fuji')).toBe(true);
+    expect(hasText(root, 'Northern lights over Reykjavik')).toBe(false);
+
+    // Displays saved photograph URI inside the memory card
+    const memoryCard = byTestId(root, 'journal-entry-card-jpn-1');
+    const photoImages = memoryCard.findAllByType(Image);
+    expect(
+      photoImages.some(
+        (img) =>
+          img.props.source?.uri ===
+          'file:///mock-documents/travora-journal/tokyo.jpg',
+      ),
+    ).toBe(true);
+
+    // Delete second memory -> confirmation deletes it and updates count to 1 memory
+    await ReactTestRenderer.act(async () => {
+      byTestId(root, 'journal-delete-jpn-2').props.onPress();
+    });
+    await flush();
+
+    expect(store.getState().journal.entriesByCountry.JPN).toHaveLength(1);
+    expect(store.getState().favorites.ids).toEqual(['JPN']);
+    expect(hasText(root, '1 memory')).toBe(true);
+    expect(hasText(root, 'Sunrise view of Mount Fuji')).toBe(false);
+
+    // Edit remaining memory -> opens TravelJournal pre-loaded in edit mode
+    await ReactTestRenderer.act(async () => {
+      byTestId(root, 'journal-edit-jpn-1').props.onPress();
+    });
+    await flush(3);
+
+    expect(queryByTestId(root, 'travel-journal-screen')).not.toBeNull();
+    expect(hasText(root, 'Edit Memory')).toBe(true);
+    expect(hasText(root, 'Update Memory')).toBe(true);
+    expect(byTestId(root, 'journal-note-input').props.value).toBe(
+      'Ramen in Shinjuku after landing',
+    );
+
+    alertSpy.mockRestore();
   });
 });
