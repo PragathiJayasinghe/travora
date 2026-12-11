@@ -50,6 +50,7 @@ export const ScreenContainer: React.FC<ScreenContainerProps> = ({
         contentContainerStyle,
       ]}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       showsVerticalScrollIndicator={false}
       refreshControl={refreshControl}
     >
