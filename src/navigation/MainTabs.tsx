@@ -2,7 +2,7 @@ import React, { ComponentProps } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { FavouritesPlaceholderScreen } from '@/features/countries/screens/FavouritesPlaceholderScreen';
+import { FavouritesScreen } from '@/features/favourites/screens/FavouritesScreen';
 import { HomeScreen } from '@/features/countries/screens/HomeScreen';
 import { ProfilePlaceholderScreen } from '@/features/countries/screens/ProfilePlaceholderScreen';
 import { SearchScreen } from '@/features/countries/screens/SearchScreen';
@@ -67,7 +67,7 @@ export const MainTabs: React.FC = () => {
       />
       <Tab.Screen
         name="Favourites"
-        component={FavouritesPlaceholderScreen}
+        component={FavouritesScreen}
         options={{ tabBarButtonTestID: 'tab-favourites' }}
       />
       <Tab.Screen

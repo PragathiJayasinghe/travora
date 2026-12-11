@@ -10,6 +10,7 @@ import {
 } from '@/features/auth';
 import { CountryDetailsScreen } from '@/features/countries/screens/CountryDetailsScreen';
 import { hydrateFavorites } from '@/features/countries/store/favoritesSlice';
+import { hydrateJournal } from '@/features/journal/store/journalSlice';
 import { TravelJournalPlaceholderScreen } from '@/features/journal/screens/TravelJournalPlaceholderScreen';
 import { OnboardingScreen } from '@/features/onboarding';
 import {
@@ -41,6 +42,7 @@ export const RootNavigator: React.FC = () => {
     });
     dispatch(restoreSession());
     dispatch(hydrateFavorites());
+    dispatch(hydrateJournal());
     return () => {
       isMounted = false;
     };
