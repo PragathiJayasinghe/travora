@@ -4,7 +4,7 @@ import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FavouritesScreen } from '@/features/favourites/screens/FavouritesScreen';
 import { HomeScreen } from '@/features/countries/screens/HomeScreen';
-import { ProfilePlaceholderScreen } from '@/features/countries/screens/ProfilePlaceholderScreen';
+import { ProfileScreen } from '@/features/profile/screens/ProfileScreen';
 import { SearchScreen } from '@/features/countries/screens/SearchScreen';
 import { colors, fontFamilies, spacing } from '@/theme';
 import type { MainTabParamList } from './types';
@@ -72,7 +72,7 @@ export const MainTabs: React.FC = () => {
       />
       <Tab.Screen
         name="Profile"
-        component={ProfilePlaceholderScreen}
+        component={ProfileScreen}
         options={{ tabBarButtonTestID: 'tab-profile' }}
       />
     </Tab.Navigator>
