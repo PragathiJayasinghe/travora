@@ -19,10 +19,8 @@ describe('filterCountries', () => {
       filterCountries(countries, 'reykjavik', 'All').map((c) => c.cca3),
     ).toEqual(['ISL']);
     expect(
-      filterCountries(countries, 'portuguese republic', 'All').map(
-        (c) => c.cca3,
-      ),
-    ).toEqual(['PRT']);
+      filterCountries(countries, 'ísland', 'All').map((c) => c.cca3),
+    ).toEqual(['ISL']);
     expect(
       filterCountries(countries, 'southern europe', 'All').map((c) => c.cca3),
     ).toEqual(['ITA', 'PRT']);

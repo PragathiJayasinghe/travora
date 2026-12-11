@@ -44,10 +44,10 @@ async function openCountryDetails(options?: {
     if (url.includes('dummyjson.com/auth/me')) {
       return Promise.resolve(mockResponse({ body: EMILY_LOGIN_RESPONSE }));
     }
-    if (url.includes('restcountries.com/v3.1/all')) {
+    if (url.includes('apicountries.com/countries')) {
       return Promise.resolve(mockResponse({ body: SAMPLE_REST_COUNTRIES }));
     }
-    if (url.includes('restcountries.com/v3.1/alpha/JPN')) {
+    if (url.includes('apicountries.com/alpha/JPN')) {
       return options?.alphaResponse
         ? options.alphaResponse()
         : Promise.resolve(mockResponse({ body: SAMPLE_REST_COUNTRIES[0] }));
@@ -100,7 +100,6 @@ describe('CountryDetailsScreen', () => {
     expect(hasText(root, 'UTC+09:00')).toBe(true);
     expect(hasText(root, 'Japanese')).toBe(true);
     expect(hasText(root, 'Japanese yen (JPY · ¥)')).toBe(true);
-    expect(hasText(root, 'Left')).toBe(true);
     expect(hasText(root, '+81')).toBe(true);
   });
 

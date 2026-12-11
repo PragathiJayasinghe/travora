@@ -13,51 +13,44 @@ export const EXPLORE_REGIONS: readonly RegionName[] = [
   'Oceania',
 ];
 
-export interface RestCountryName {
-  common: string;
-  official: string;
-}
-
-export interface RestCountryFlags {
+export interface ApiCountryFlags {
   png: string;
   svg?: string;
-  alt?: string;
 }
 
-export interface RestCountryCurrency {
+export interface ApiCountryLanguage {
+  name: string;
+  iso639_1?: string;
+  iso639_2?: string;
+  nativeName?: string;
+}
+
+export interface ApiCountryCurrency {
+  code: string;
   name: string;
   symbol?: string;
 }
 
-export interface RestCountryCar {
-  side?: string;
-}
-
-export interface RestCountryIdd {
-  root?: string;
-  suffixes?: string[];
-}
-
 /**
  * Raw response shape from:
- * GET https://restcountries.com/v3.1/all?fields=...
- * GET https://restcountries.com/v3.1/alpha/{code}?fields=...
+ * - GET https://www.apicountries.com/countries
+ * - GET https://www.apicountries.com/alpha/{cca3}
  */
-export interface RestCountryApiItem {
-  name: RestCountryName;
-  flags: RestCountryFlags;
-  cca2: string;
-  cca3: string;
-  capital?: string[];
+export interface ApiCountryItem {
+  name: string;
+  nativeName?: string;
+  alpha2Code: string;
+  alpha3Code: string;
+  capital?: string;
   region: string;
   subregion?: string;
   population: number;
-  languages?: Record<string, string>;
-  currencies?: Record<string, RestCountryCurrency>;
-  continents?: string[];
+  languages?: ApiCountryLanguage[];
+  currencies?: ApiCountryCurrency[];
   timezones?: string[];
-  car?: RestCountryCar;
-  idd?: RestCountryIdd;
+  callingCodes?: string[];
+  flags?: ApiCountryFlags;
+  flag?: string;
 }
 
 export interface CountryCurrency {
@@ -78,7 +71,6 @@ export interface Country {
   population: number;
   languages: string[];
   currencies: CountryCurrency[];
-  continents: string[];
   timezones: string[];
   drivingSide: string | null;
   callingCode: string | null;
