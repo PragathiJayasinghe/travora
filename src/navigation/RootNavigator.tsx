@@ -4,7 +4,7 @@ import { LoadingIndicator } from '@/components';
 import {
   ForgotPasswordPlaceholderScreen,
   LoginScreen,
-  RegisterPlaceholderScreen,
+  RegisterScreen,
   restoreSession,
   selectAuth,
 } from '@/features/auth';
@@ -86,7 +86,7 @@ export const RootNavigator: React.FC = () => {
             component={LoginScreen}
             options={{ animation: 'fade' }}
           />
-          <Stack.Screen name="Register" component={RegisterPlaceholderScreen} />
+          <Stack.Screen name="Register" component={RegisterScreen} />
           <Stack.Screen
             name="ForgotPassword"
             component={ForgotPasswordPlaceholderScreen}

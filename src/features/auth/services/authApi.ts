@@ -2,6 +2,8 @@ import {
   AuthSession,
   AuthUser,
   DummyJsonLoginResponse,
+  RegisterPayload,
+  SimulatedRegistrationResult,
 } from '../types';
 
 export const AUTH_API_BASE_URL = 'https://dummyjson.com';
@@ -12,6 +14,7 @@ const TOKEN_EXPIRY_MINUTES = 60;
 export type AuthErrorCode =
   | 'INVALID_CREDENTIALS'
   | 'USER_NOT_FOUND'
+  | 'USERNAME_TAKEN'
   | 'SESSION_EXPIRED'
   | 'NETWORK_ERROR'
   | 'TIMEOUT'
@@ -209,6 +212,97 @@ export async function fetchCurrentUser(accessToken: string): Promise<AuthUser> {
   throw new AuthApiError(
     'SERVER_ERROR',
     'Unable to restore your session right now.',
+  );
+}
+
+interface UsernameLookupResponse {
+  users: Array<{ username: string }>;
+}
+
+/**
+ * Checks whether a username is already used by an existing DummyJSON account.
+ */
+export async function isUsernameAvailable(username: string): Promise<boolean> {
+  const normalized = username.trim().toLowerCase();
+  const result = await request<UsernameLookupResponse>(
+    `/users/filter?key=username&value=${encodeURIComponent(normalized)}&select=username`,
+  );
+
+  if (!result.ok || !result.data) {
+    throw new AuthApiError(
+      'SERVER_ERROR',
+      'Unable to verify username availability right now. Please try again.',
+    );
+  }
+
+  return !result.data.users.some(
+    (user) => user.username.toLowerCase() === normalized,
+  );
+}
+
+interface DummyJsonAddUserResponse {
+  id: number;
+  firstName: string;
+  lastName: string;
+  username: string;
+}
+
+/**
+ * Simulates user registration against `POST /users/add` after verifying
+ * username availability. DummyJSON does not persist newly added users for
+ * subsequent `/auth/login` calls.
+ */
+export async function registerUserAccount({
+  fullName,
+  username,
+  password,
+}: RegisterPayload): Promise<SimulatedRegistrationResult> {
+  const trimmedUsername = username.trim();
+  const available = await isUsernameAvailable(trimmedUsername);
+
+  if (!available) {
+    throw new AuthApiError(
+      'USERNAME_TAKEN',
+      'That username is already taken. Please choose a different one.',
+    );
+  }
+
+  const nameParts = fullName.trim().split(/\s+/);
+  const firstName = nameParts[0] ?? '';
+  const lastName = nameParts.slice(1).join(' ');
+
+  const result = await request<DummyJsonAddUserResponse & ApiErrorBody>(
+    '/users/add',
+    {
+      method: 'POST',
+      body: {
+        firstName,
+        lastName,
+        username: trimmedUsername,
+        password,
+      },
+    },
+  );
+
+  if (result.ok && result.data) {
+    return {
+      id: result.data.id,
+      username: result.data.username || trimmedUsername,
+      firstName: result.data.firstName || firstName,
+      lastName: result.data.lastName ?? lastName,
+    };
+  }
+
+  if (result.status >= 500) {
+    throw new AuthApiError(
+      'SERVER_ERROR',
+      'Our registration service is temporarily unavailable. Please try again shortly.',
+    );
+  }
+
+  throw new AuthApiError(
+    'UNKNOWN',
+    result.data?.message ?? 'Unable to create your account. Please try again.',
   );
 }
 

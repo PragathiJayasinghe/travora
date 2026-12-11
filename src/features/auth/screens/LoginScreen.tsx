@@ -1,21 +1,18 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { Keyboard, StyleSheet, TextInputInstance, View } from 'react-native';
-import {
-  AppText,
-  AppTextInput,
-  BodyText,
-  Divider,
-  PasswordInput,
-  PrimaryButton,
-  ScreenContainer,
-} from '@/components';
+import { Keyboard, StyleSheet, TextInputInstance } from 'react-native';
+import { AppTextInput, PasswordInput, PrimaryButton } from '@/components';
 import type { RootStackScreenProps } from '@/navigation/types';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { spacing } from '@/theme';
-import { AuthBrandHeader } from '../components/AuthBrandHeader';
-import { FormErrorBanner } from '../components/FormErrorBanner';
+import { AuthScreenLayout } from '../components/AuthScreenLayout';
+import { FormStatusBanner } from '../components/FormStatusBanner';
 import { InlineLink } from '../components/InlineLink';
-import { clearAuthError, loginUser, selectAuth } from '../store/authSlice';
+import {
+  clearAuthError,
+  clearRegistrationNotice,
+  loginUser,
+  selectAuth,
+} from '../store/authSlice';
 import { LoginCredentials } from '../types';
 import {
   hasFormErrors,
@@ -27,7 +24,11 @@ type LoginScreenProps = RootStackScreenProps<'Login'>;
 
 export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
   const dispatch = useAppDispatch();
-  const { isSubmitting, error: authError } = useAppSelector(selectAuth);
+  const {
+    isSubmitting,
+    error: authError,
+    registrationNotice,
+  } = useAppSelector(selectAuth);
 
   const [values, setValues] = useState<LoginCredentials>({
     identifier: '',
@@ -51,8 +52,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
       if (authError) {
         dispatch(clearAuthError());
       }
+      if (registrationNotice) {
+        dispatch(clearRegistrationNotice());
+      }
     },
-    [authError, dispatch, hasAttemptedSubmit],
+    [authError, dispatch, hasAttemptedSubmit, registrationNotice],
   );
 
   const handleSubmit = useCallback(async () => {
@@ -71,147 +75,108 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
     Keyboard.dismiss();
     // On success the root navigator switches to the main app automatically.
     await dispatch(
-      loginUser({ identifier: values.identifier.trim(), password: values.password }),
+      loginUser({
+        identifier: values.identifier.trim(),
+        password: values.password,
+      }),
     );
   }, [dispatch, isSubmitting, values]);
 
   const handleForgotPassword = useCallback(() => {
     dispatch(clearAuthError());
+    dispatch(clearRegistrationNotice());
     navigation.navigate('ForgotPassword');
   }, [dispatch, navigation]);
 
   const handleCreateAccount = useCallback(() => {
     dispatch(clearAuthError());
+    dispatch(clearRegistrationNotice());
     navigation.navigate('Register');
   }, [dispatch, navigation]);
 
   return (
-    <ScreenContainer
-      scrollable
-      keyboardAvoiding
-      edges={['top', 'bottom', 'left', 'right']}
-      contentContainerStyle={styles.content}
+    <AuthScreenLayout
+      title="Welcome back!"
+      description="Sign in to continue exploring the world and access your saved destinations and personal travel journal."
+      footerPrompt="New to Travora?"
+      footerActionLabel="Create an account"
+      onFooterActionPress={handleCreateAccount}
+      footerDisabled={isSubmitting}
+      footerActionTestID="login-create-account-link"
       testID="login-screen"
     >
-      <AuthBrandHeader />
+      <FormStatusBanner
+        message={registrationNotice}
+        variant="success"
+        testID="login-registration-notice"
+      />
 
-      <View style={styles.welcome}>
-        <AppText variant="display" accessibilityRole="header">
-          Welcome back!
-        </AppText>
-        <BodyText style={styles.description}>
-          Sign in to continue exploring the world and access your saved
-          destinations and personal travel journal.
-        </BodyText>
-      </View>
+      <FormStatusBanner
+        message={authError}
+        variant="error"
+        testID="login-error-banner"
+      />
 
-      <View style={styles.form}>
-        <FormErrorBanner message={authError} />
+      <AppTextInput
+        label="Email or username"
+        placeholder="Enter your email or username"
+        leadingIcon="user"
+        value={values.identifier}
+        onChangeText={handleChange('identifier')}
+        error={fieldErrors.identifier}
+        helperText="Use your Travora username or the email linked to your account."
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="username"
+        textContentType="username"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => passwordRef.current?.focus()}
+        editable={!isSubmitting}
+        testID="login-identifier-input"
+      />
 
-        <AppTextInput
-          label="Email or username"
-          placeholder="Enter your email or username"
-          leadingIcon="user"
-          value={values.identifier}
-          onChangeText={handleChange('identifier')}
-          error={fieldErrors.identifier}
-          helperText="Use your Travora username or the email linked to your account."
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="username"
-          textContentType="username"
-          returnKeyType="next"
-          submitBehavior="submit"
-          onSubmitEditing={() => passwordRef.current?.focus()}
-          editable={!isSubmitting}
-          testID="login-identifier-input"
-        />
-
-        <PasswordInput
-          ref={passwordRef}
-          label="Password"
-          placeholder="Enter your password"
-          labelAccessory={
-            <InlineLink
-              label="Forgot password?"
-              onPress={handleForgotPassword}
-              disabled={isSubmitting}
-              testID="login-forgot-password-link"
-            />
-          }
-          value={values.password}
-          onChangeText={handleChange('password')}
-          error={fieldErrors.password}
-          autoComplete="password"
-          textContentType="password"
-          returnKeyType="go"
-          onSubmitEditing={handleSubmit}
-          editable={!isSubmitting}
-          testID="login-password-input"
-        />
-
-        <PrimaryButton
-          label="Sign In"
-          size="lg"
-          fullWidth
-          loading={isSubmitting}
-          disabled={isSubmitting}
-          onPress={handleSubmit}
-          accessibilityHint="Signs you in to Travora"
-          testID="login-submit-button"
-          style={styles.submitButton}
-        />
-      </View>
-
-      {/* Flexible spacer keeps the footer at the bottom on tall screens */}
-      <View style={styles.spacer} />
-
-      <View style={styles.footer}>
-        <Divider spacingSize="lg" />
-        <View style={styles.footerRow}>
-          <BodyText small>New to Travora? </BodyText>
+      <PasswordInput
+        ref={passwordRef}
+        label="Password"
+        placeholder="Enter your password"
+        labelAccessory={
           <InlineLink
-            label="Create an account"
-            onPress={handleCreateAccount}
+            label="Forgot password?"
+            onPress={handleForgotPassword}
             disabled={isSubmitting}
-            testID="login-create-account-link"
+            testID="login-forgot-password-link"
           />
-        </View>
-      </View>
-    </ScreenContainer>
+        }
+        value={values.password}
+        onChangeText={handleChange('password')}
+        error={fieldErrors.password}
+        autoComplete="password"
+        textContentType="password"
+        returnKeyType="go"
+        onSubmitEditing={handleSubmit}
+        editable={!isSubmitting}
+        testID="login-password-input"
+      />
+
+      <PrimaryButton
+        label="Sign In"
+        size="lg"
+        fullWidth
+        loading={isSubmitting}
+        disabled={isSubmitting}
+        onPress={handleSubmit}
+        accessibilityHint="Signs you in to Travora"
+        testID="login-submit-button"
+        style={styles.submitButton}
+      />
+    </AuthScreenLayout>
   );
 };
 
 const styles = StyleSheet.create({
-  content: {
-    paddingTop: spacing.xl,
-    paddingHorizontal: spacing.xl,
-  },
-  welcome: {
-    marginTop: spacing['2xl'],
-  },
-  description: {
-    marginTop: spacing.sm,
-  },
-  form: {
-    marginTop: spacing['2xl'],
-    gap: spacing.lg,
-  },
   submitButton: {
-    marginTop: spacing.sm,
-  },
-  spacer: {
-    flexGrow: 1,
-    minHeight: spacing.xl,
-  },
-  footer: {
-    paddingBottom: spacing.sm,
-  },
-  footerRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'center',
+    marginTop: spacing.xs,
   },
 });

@@ -18,6 +18,26 @@ export interface LoginCredentials {
   password: string;
 }
 
+export interface RegisterFormValues {
+  fullName: string;
+  username: string;
+  password: string;
+  confirmPassword: string;
+}
+
+export interface RegisterPayload {
+  fullName: string;
+  username: string;
+  password: string;
+}
+
+export interface SimulatedRegistrationResult {
+  id: number;
+  username: string;
+  firstName: string;
+  lastName: string;
+}
+
 export interface AuthTokens {
   accessToken: string;
   refreshToken?: string;

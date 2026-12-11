@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { AppText } from '@/components';
-import { TypographyVariant } from '@/theme';
+import { fontFamilies, TypographyVariant } from '@/theme';
 
 export interface InlineLinkProps {
   label: string;
@@ -48,7 +48,7 @@ export const InlineLink: React.FC<InlineLinkProps> = ({
 
 const styles = StyleSheet.create({
   label: {
-    fontFamily: 'Inter_600SemiBold',
+    fontFamily: fontFamilies.semibold,
   },
   pressed: {
     opacity: 0.6,

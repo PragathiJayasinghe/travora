@@ -225,11 +225,13 @@ describe('LoginScreen', () => {
     expect(passwordField().props.secureTextEntry).toBe(false);
   });
 
-  it('navigates to Forgot Password and Registration placeholders', async () => {
+  it('navigates to Forgot Password and Registration screens', async () => {
     const root = await renderApp();
 
     await press(root, 'login-forgot-password-link');
-    expect(queryByTestId(root, 'forgot-password-placeholder-screen')).not.toBeNull();
+    expect(
+      queryByTestId(root, 'forgot-password-placeholder-screen'),
+    ).not.toBeNull();
 
     await ReactTestRenderer.act(async () => {
       tree?.unmount();
@@ -237,6 +239,130 @@ describe('LoginScreen', () => {
     const root2 = await renderApp();
 
     await press(root2, 'login-create-account-link');
-    expect(queryByTestId(root2, 'register-placeholder-screen')).not.toBeNull();
+    expect(queryByTestId(root2, 'register-screen')).not.toBeNull();
+  });
+});
+
+describe('RegisterScreen', () => {
+  it('validates all fields and does not call the API on invalid submit', async () => {
+    const root = await renderApp();
+    await press(root, 'login-create-account-link');
+
+    await press(root, 'register-submit-button');
+
+    expect(hasText(root, 'Please enter your full name.')).toBe(true);
+    expect(hasText(root, 'Please choose a username.')).toBe(true);
+    expect(hasText(root, 'Please create a password.')).toBe(true);
+    expect(hasText(root, 'Please re-enter your password.')).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('shows password mismatch error and toggles password visibility', async () => {
+    const root = await renderApp();
+    await press(root, 'login-create-account-link');
+
+    await type(root, 'register-fullname-input', 'Alex Perera');
+    await type(root, 'register-username-input', 'alexperera');
+    await type(root, 'register-password-input', 'travel2026');
+    await type(root, 'register-confirm-password-input', 'mismatch26');
+    await press(root, 'register-submit-button');
+
+    expect(hasText(root, 'Passwords do not match.')).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    const registerScreen = byTestId(root, 'register-screen');
+    const passwordField = () =>
+      registerScreen.findAll(
+        (node) =>
+          node.props.testID === 'register-password-input' &&
+          node.props.secureTextEntry !== undefined,
+      )[0];
+    expect(passwordField().props.secureTextEntry).toBe(true);
+
+    const toggles = registerScreen.findAll(
+      (node) =>
+        node.props.accessibilityLabel === 'Show password' && node.props.onPress,
+    );
+    await ReactTestRenderer.act(async () => toggles[0].props.onPress());
+    expect(passwordField().props.secureTextEntry).toBe(false);
+  });
+
+  it('completes simulated registration, navigates back to Login with a clear notice, and allows signing in', async () => {
+    fetchMock
+      .mockResolvedValueOnce(mockResponse({ body: { users: [] } }))
+      .mockResolvedValueOnce(
+        mockResponse({
+          body: {
+            id: 209,
+            firstName: 'Alex',
+            lastName: 'Perera',
+            username: 'alexperera',
+          },
+        }),
+      );
+
+    const root = await renderApp();
+    await press(root, 'login-create-account-link');
+
+    await type(root, 'register-fullname-input', 'Alex Perera');
+    await type(root, 'register-username-input', 'alexperera');
+    await type(root, 'register-password-input', 'travel2026');
+    await type(root, 'register-confirm-password-input', 'travel2026');
+    await press(root, 'register-submit-button');
+
+    expect(queryByTestId(root, 'login-screen')).not.toBeNull();
+    expect(queryByTestId(root, 'login-registration-notice')).not.toBeNull();
+    expect(hasText(root, 'Simulated registration succeeded')).toBe(true);
+    // Passwords must never be persisted to AsyncStorage
+    const asyncStorageWrites = mockedAsyncStorage.setItem.mock.calls.flat();
+    expect(asyncStorageWrites).not.toContain('travel2026');
+  });
+
+  it('shows loading state, prevents duplicate submissions, and displays API errors', async () => {
+    let resolveLookup: (value: Response) => void = () => {};
+    fetchMock.mockImplementationOnce(
+      () => new Promise<Response>((resolve) => { resolveLookup = resolve; }),
+    );
+
+    const root = await renderApp();
+    await press(root, 'login-create-account-link');
+
+    await type(root, 'register-fullname-input', 'Emily Smith');
+    await type(root, 'register-username-input', 'emilys');
+    await type(root, 'register-password-input', 'travel2026');
+    await type(root, 'register-confirm-password-input', 'travel2026');
+
+    await ReactTestRenderer.act(async () => {
+      byTestId(root, 'register-submit-button').props.onPress();
+    });
+
+    const button = byTestId(root, 'register-submit-button');
+    expect(button.props.loading).toBe(true);
+    expect(button.props.disabled).toBe(true);
+
+    // Repeat tap while submitting is ignored
+    await ReactTestRenderer.act(async () => {
+      byTestId(root, 'register-submit-button').props.onPress();
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    // Resolve with username already taken
+    await ReactTestRenderer.act(async () => {
+      resolveLookup(mockResponse({ body: { users: [{ username: 'emilys' }] } }));
+    });
+    await flush();
+
+    expect(queryByTestId(root, 'register-error-banner')).not.toBeNull();
+    expect(hasText(root, 'already taken')).toBe(true);
+    expect(queryByTestId(root, 'register-screen')).not.toBeNull();
+  });
+
+  it('navigates back to Login when tapping Sign in', async () => {
+    const root = await renderApp();
+    await press(root, 'login-create-account-link');
+    expect(queryByTestId(root, 'register-screen')).not.toBeNull();
+
+    await press(root, 'register-sign-in-link');
+    expect(queryByTestId(root, 'login-screen')).not.toBeNull();
   });
 });

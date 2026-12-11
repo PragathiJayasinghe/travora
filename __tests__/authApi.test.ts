@@ -1,6 +1,8 @@
 import {
   AuthApiError,
+  isUsernameAvailable,
   loginWithUsername,
+  registerUserAccount,
   resolveUsername,
 } from '@/features/auth/services/authApi';
 import { EMILY_LOGIN_RESPONSE, mockResponse } from '../test/testUtils';
@@ -80,5 +82,67 @@ describe('loginWithUsername', () => {
     );
     expect(error).toBeInstanceOf(AuthApiError);
     expect((error as AuthApiError).code).toBe('NETWORK_ERROR');
+  });
+});
+
+describe('registerUserAccount', () => {
+  it('checks username availability and posts simulated registration to /users/add', async () => {
+    fetchMock
+      .mockResolvedValueOnce(mockResponse({ body: { users: [] } }))
+      .mockResolvedValueOnce(
+        mockResponse({
+          body: {
+            id: 209,
+            firstName: 'Alex',
+            lastName: 'Perera',
+            username: 'alexperera',
+          },
+        }),
+      );
+
+    const result = await registerUserAccount({
+      fullName: 'Alex Perera',
+      username: 'alexperera',
+      password: 'password123',
+    });
+
+    expect(fetchMock.mock.calls[0][0]).toContain(
+      '/users/filter?key=username&value=alexperera',
+    );
+    const [url, init] = fetchMock.mock.calls[1];
+    expect(url).toBe('https://dummyjson.com/users/add');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body)).toEqual({
+      firstName: 'Alex',
+      lastName: 'Perera',
+      username: 'alexperera',
+      password: 'password123',
+    });
+    expect(result).toEqual({
+      id: 209,
+      firstName: 'Alex',
+      lastName: 'Perera',
+      username: 'alexperera',
+    });
+  });
+
+  it('rejects when username is already taken', async () => {
+    fetchMock.mockResolvedValueOnce(
+      mockResponse({ body: { users: [{ username: 'emilys' }] } }),
+    );
+
+    await expect(
+      registerUserAccount({
+        fullName: 'Emily Smith',
+        username: 'emilys',
+        password: 'password123',
+      }),
+    ).rejects.toMatchObject({ code: 'USERNAME_TAKEN' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports username availability cleanly', async () => {
+    fetchMock.mockResolvedValueOnce(mockResponse({ body: { users: [] } }));
+    await expect(isUsernameAvailable('newtraveller')).resolves.toBe(true);
   });
 });

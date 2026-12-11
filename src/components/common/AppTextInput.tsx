@@ -10,7 +10,14 @@ import {
   ViewStyle,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { colors, layout, radius, spacing, typography } from '@/theme';
+import {
+  colors,
+  fontFamilies,
+  layout,
+  radius,
+  spacing,
+  typography,
+} from '@/theme';
 import { AppText, CaptionText } from './AppText';
 
 type FeatherIconName = ComponentProps<typeof Feather>['name'];
@@ -186,6 +193,7 @@ const styles = StyleSheet.create({
   },
   label: {
     flexShrink: 1,
+    fontFamily: fontFamilies.medium,
   },
   inputWrapper: {
     minHeight: layout.inputHeight,
