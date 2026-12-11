@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { Alert, RefreshControl, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import {
   AppCard,
   AppHeader,
   AppText,
   Divider,
+  EmptyState,
   ErrorState,
   LoadingIndicator,
   PrimaryButton,
@@ -13,7 +14,13 @@ import {
   SectionHeader,
   TextButton,
 } from '@/components';
+import { JournalEntryCard } from '@/features/journal/components/JournalEntryCard';
+import {
+  deleteJournalEntryAndPersist,
+  selectJournalEntriesForCountry,
+} from '@/features/journal/store/journalSlice';
 import type { RootStackScreenProps } from '@/navigation/types';
+import { JournalEntry } from '@/storage/journalStorage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { colors, layout, radius, spacing } from '@/theme';
 import { useGetCountryByCodeQuery } from '../api/countriesApi';
@@ -50,6 +57,9 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
   const dispatch = useAppDispatch();
 
   const isFavorite = useAppSelector((state) => selectIsFavorite(state, cca3));
+  const memories = useAppSelector((state) =>
+    selectJournalEntriesForCountry(state, cca3),
+  );
   const [showFavoritePrompt, setShowFavoritePrompt] = useState(false);
 
   const {
@@ -86,6 +96,39 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
     }
     navigation.navigate('TravelJournal', { cca3 });
   }, [cca3, isFavorite, navigation]);
+
+  const handleEditMemory = useCallback(
+    (entry: JournalEntry) => {
+      if (!isFavorite) {
+        setShowFavoritePrompt(true);
+        return;
+      }
+      navigation.navigate('TravelJournal', { cca3, editEntryId: entry.id });
+    },
+    [cca3, isFavorite, navigation],
+  );
+
+  const handleDeleteMemory = useCallback(
+    (entry: JournalEntry) => {
+      Alert.alert(
+        'Delete travel memory?',
+        'Deleting this memory cannot be undone. Your country will remain in favourites.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          {
+            text: 'Delete',
+            style: 'destructive',
+            onPress: () => {
+              dispatch(
+                deleteJournalEntryAndPersist({ cca3, entryId: entry.id }),
+              );
+            },
+          },
+        ],
+      );
+    },
+    [cca3, dispatch],
+  );
 
   if (isLoading) {
     return (
@@ -248,6 +291,43 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
           </AppCard>
         </View>
 
+        {/* Your Travel Memories section */}
+        <View style={styles.section} testID="country-memories-section">
+          <SectionHeader
+            title="Your Travel Memories"
+            subtitle={
+              memories.length > 0
+                ? memories.length === 1
+                  ? '1 memory'
+                  : `${memories.length} memories`
+                : 'Your personal experiences in this country.'
+            }
+          />
+
+          {memories.length === 0 ? (
+            <AppCard padding="md" borderRadiusSize="lg" shadow="sm">
+              <EmptyState
+                icon="book-open"
+                title="No memories yet"
+                description="Your travel experiences will appear here when you add notes and photos."
+                actionLabel="Create your first memory"
+                onActionPress={handleOpenJournal}
+              />
+            </AppCard>
+          ) : (
+            <View style={styles.memoriesList}>
+              {memories.map((entry) => (
+                <JournalEntryCard
+                  key={entry.id}
+                  entry={entry}
+                  onEdit={handleEditMemory}
+                  onDelete={handleDeleteMemory}
+                />
+              ))}
+            </View>
+          )}
+        </View>
+
         {/* Personal Travel Journal entry point */}
         <View style={styles.journalSection}>
           {showFavoritePrompt && !isFavorite ? (
@@ -320,6 +400,9 @@ const styles = StyleSheet.create({
   },
   overviewRow: {
     flexDirection: 'row',
+    gap: spacing.md,
+  },
+  memoriesList: {
     gap: spacing.md,
   },
   journalSection: {
