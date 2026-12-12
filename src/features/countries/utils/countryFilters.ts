@@ -25,6 +25,7 @@ export const CURATED_COUNTRY_IMAGES: Partial<
   MAR: require('../../../../assets/images/country-morocco.jpg'),
   NZL: require('../../../../assets/images/country-newzealand.jpg'),
   ITA: require('../../../../assets/images/country-italy.jpg'),
+  LKA: require('../../../../assets/images/country-srilanka.jpg'),
 };
 
 /**
