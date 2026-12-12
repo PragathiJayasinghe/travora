@@ -74,9 +74,12 @@ export const FavouritesScreen: React.FC<FavouritesScreenProps> = ({
 
   const handleOpenJournal = useCallback(
     (cca3: string) => {
-      navigation.getParent()?.navigate('TravelJournal', { cca3 });
+      const hasNotes = (journalEntries[cca3]?.length ?? 0) > 0;
+      navigation
+        .getParent()
+        ?.navigate('TravelJournal', { cca3, openComposer: !hasNotes });
     },
-    [navigation],
+    [journalEntries, navigation],
   );
 
   const handleRemoveFavorite = useCallback(

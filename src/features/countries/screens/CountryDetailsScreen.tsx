@@ -100,6 +100,14 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
     navigation.navigate('TravelJournal', { cca3 });
   }, [cca3, isFavorite, navigation]);
 
+  const handleCreateFirstMemory = useCallback(() => {
+    if (!isFavorite) {
+      setShowFavoritePrompt(true);
+      return;
+    }
+    navigation.navigate('TravelJournal', { cca3, openComposer: true });
+  }, [cca3, isFavorite, navigation]);
+
   const handleEditMemory = useCallback(
     (entry: JournalEntry) => {
       if (!isFavorite) {
@@ -321,7 +329,7 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
                 title="No memories yet"
                 description="Your travel experiences will appear here when you add notes and photos."
                 actionLabel="Create your first memory"
-                onActionPress={handleOpenJournal}
+                onActionPress={handleCreateFirstMemory}
               />
             </AppCard>
           ) : (

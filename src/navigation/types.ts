@@ -26,6 +26,7 @@ export type RootStackParamList = {
     cca3: string;
     editEntryId?: string;
     recoveredPhotoUri?: string;
+    openComposer?: boolean;
   };
 };
 

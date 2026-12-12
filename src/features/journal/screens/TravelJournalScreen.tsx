@@ -44,7 +44,7 @@ export const TravelJournalScreen: React.FC<TravelJournalScreenProps> = ({
   route,
   navigation,
 }) => {
-  const { cca3, editEntryId, recoveredPhotoUri } = route.params;
+  const { cca3, editEntryId, recoveredPhotoUri, openComposer } = route.params;
   const dispatch = useAppDispatch();
 
   const isFavorite = useAppSelector((state) => selectIsFavorite(state, cca3));
@@ -56,7 +56,7 @@ export const TravelJournalScreen: React.FC<TravelJournalScreenProps> = ({
 
   const [editingEntry, setEditingEntry] = useState<JournalEntry | null>(null);
   const [isComposerOpen, setIsComposerOpen] = useState(
-    Boolean(editEntryId || recoveredPhotoUri),
+    Boolean(editEntryId || recoveredPhotoUri || openComposer),
   );
   const [recoveredDraft, setRecoveredDraft] = useState<{
     note: string;
