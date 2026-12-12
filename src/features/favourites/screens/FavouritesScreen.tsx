@@ -160,8 +160,7 @@ export const FavouritesScreen: React.FC<FavouritesScreenProps> = ({
       <PlaceCard
         place={item}
         isWishlisted
-        showCountryTag
-        variant="list"
+        variant="compact"
         onToggleWishlist={handleToggleWishlistPlace}
         onPressPlace={handleOpenPlaceCountry}
       />

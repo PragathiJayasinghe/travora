@@ -84,6 +84,7 @@ export function normalizeCountry(item: ApiCountryItem): Country {
     region: item.region,
     subregion: item.subregion?.trim() || null,
     population: item.population ?? 0,
+    area: typeof item.area === 'number' && Number.isFinite(item.area) ? item.area : null,
     languages,
     currencies,
     timezones: item.timezones ?? [],

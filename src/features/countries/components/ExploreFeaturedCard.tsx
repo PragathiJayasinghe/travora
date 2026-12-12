@@ -141,15 +141,16 @@ export const ExploreFeaturedCard: React.FC<ExploreFeaturedCardProps> = ({
         <View style={styles.favoriteOverlay}>
           <IconButton
             icon="heart"
-            variant="overlay"
+            variant={isFavorite ? 'filled' : 'overlay'}
             size="sm"
-            iconColor={isFavorite ? 'primary' : 'textPrimary'}
+            iconColor={isFavorite ? 'textOnPrimary' : 'textPrimary'}
             onPress={() => onToggleFavorite(country.cca3)}
             accessibilityLabel={
               isFavorite
                 ? `Remove ${country.name} from favourites`
                 : `Add ${country.name} to favourites`
             }
+            accessibilityState={{ selected: isFavorite }}
             testID={`featured-favorite-${country.cca3}`}
           />
         </View>

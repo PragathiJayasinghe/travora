@@ -257,14 +257,16 @@ export const TravelJournalScreen: React.FC<TravelJournalScreenProps> = ({
         onBackPress={handleBack}
         bordered
         rightAccessory={
-          <IconButton
-            icon="plus"
-            variant="filled"
-            size="sm"
-            onPress={handleOpenNewNote}
-            accessibilityLabel="Create new travel note"
-            testID="journal-add-new-button"
-          />
+          isComposerOpen || editingEntry ? undefined : (
+            <IconButton
+              icon="plus"
+              variant="filled"
+              size="sm"
+              onPress={handleOpenNewNote}
+              accessibilityLabel="Create new travel note"
+              testID="journal-add-new-button"
+            />
+          )
         }
       />
 

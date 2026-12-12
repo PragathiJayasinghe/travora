@@ -7,6 +7,22 @@ export function formatPopulation(population: number): string {
   return population.toLocaleString('en-US');
 }
 
+const SQ_KM_TO_SQ_MI = 0.386102;
+
+export function formatArea(
+  areaKm2: number | null | undefined,
+  unit: 'metric' | 'imperial' = 'metric',
+): string {
+  if (typeof areaKm2 !== 'number' || !Number.isFinite(areaKm2) || areaKm2 < 0) {
+    return 'Not available';
+  }
+  if (unit === 'imperial') {
+    const sqMiles = Math.round(areaKm2 * SQ_KM_TO_SQ_MI);
+    return `${sqMiles.toLocaleString('en-US')} mi²`;
+  }
+  return `${Math.round(areaKm2).toLocaleString('en-US')} km²`;
+}
+
 export function formatTimezones(timezones: readonly string[]): string {
   if (timezones.length === 0) {
     return 'Not available';

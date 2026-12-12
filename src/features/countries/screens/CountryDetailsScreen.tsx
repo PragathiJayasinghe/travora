@@ -31,7 +31,10 @@ import {
   useGetPlacesByCountryQuery,
   VisitingPlace,
 } from '@/features/places';
-import { selectIsUsingOfflineCache } from '@/features/profile/store/preferencesSlice';
+import {
+  selectIsUsingOfflineCache,
+  selectPreferences,
+} from '@/features/profile/store/preferencesSlice';
 import type { RootStackScreenProps } from '@/navigation/types';
 import { JournalEntry } from '@/storage/journalStorage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -47,6 +50,7 @@ import {
 } from '../store/favoritesSlice';
 import { CURATED_COUNTRY_IMAGES } from '../utils/countryFilters';
 import {
+  formatArea,
   formatCurrencies,
   formatLanguages,
   formatPopulation,
@@ -72,6 +76,7 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
 
   const isFavorite = useAppSelector((state) => selectIsFavorite(state, cca3));
   const isUsingOfflineCache = useAppSelector(selectIsUsingOfflineCache);
+  const { distanceUnit } = useAppSelector(selectPreferences);
   const memories = useAppSelector((state) =>
     selectJournalEntriesForCountry(state, cca3),
   );
@@ -228,6 +233,15 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
       icon: 'tag',
     },
   ];
+
+  if (typeof country.area === 'number' && country.area > 0) {
+    infoRows.push({
+      key: 'area',
+      label: 'Land Area',
+      value: formatArea(country.area, distanceUnit),
+      icon: 'maximize-2',
+    });
+  }
 
   if (country.drivingSide) {
     infoRows.push({
