@@ -18,9 +18,9 @@ Travora is a cross-platform mobile application built with **React Native (0.88.2
    - Authentication against **DummyJSON** (`POST /auth/login`, `GET /auth/me`, and simulated `POST /users/add` with email-to-username resolution).
    - Access and refresh tokens stored exclusively in **iOS Keychain / Android Keystore** via `expo-secure-store` (never in `AsyncStorage`). Logout clears secure tokens while preserving saved favourites and travel journals.
 
-2. **Country Discovery & Visiting Places**
-   - **Explore (Home):** Personalized greeting, Featured Destination, Popular Countries grid, and Explore by Region cards with loading, error (with retry), empty, and offline states.
-   - **Search / Discover:** Debounced search (name, official name, capital, region, subregion) with region filter chips and live result counts.
+2. **Unified Explore & Visiting Places**
+   - **Explore (Home):** Personalized greeting, built-in debounced search (name, official name, capital, region, subregion), region filter chips (`All`, `Europe`, `Asia`, `Africa`, `Americas`, `Oceania`), Featured Destination, Popular Countries grid, and Explore by Region cards with loading, error (with retry), empty, and offline states.
+   - **Journals Tab:** Dedicated bottom tab (`Journals`) listing all travel journal memories across countries with summary stats (countries, memories, photos) and direct navigation into each country's journal.
    - **Country Details:** Receives only `cca3` via typed route params, loads its own data, displays overview metrics, languages/currencies, **Places to Visit** (curated highlights + keyless Wikipedia API with **Add to Wishlist** toggle), and **Your Travel Memories** directly on the screen.
 
 3. **Favourites & Wishlist**
@@ -112,8 +112,8 @@ npx expo start
 Scan the QR code in **Expo Go** (use `npx expo start --tunnel` if your phone and computer are on different networks).
 
 ### Demo Login Credentials (DummyJSON)
-- **Username:** `emilys`
-- **Password:** `emilyspass`  
+- **Username:** `pragathi`
+- **Password:** `pragathi123`  
 *(Registration is simulated via `POST https://dummyjson.com/users/add` per DummyJSON's documented behaviour; new accounts are not persisted on DummyJSON's server.)*
 
 ### Verification Commands

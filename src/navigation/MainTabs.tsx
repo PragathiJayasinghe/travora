@@ -4,8 +4,8 @@ import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FavouritesScreen } from '@/features/favourites/screens/FavouritesScreen';
 import { HomeScreen } from '@/features/countries/screens/HomeScreen';
+import { AllJournalsScreen } from '@/features/journal/screens/AllJournalsScreen';
 import { ProfileScreen } from '@/features/profile/screens/ProfileScreen';
-import { SearchScreen } from '@/features/countries/screens/SearchScreen';
 import { fontFamilies, spacing, useAppTheme } from '@/theme';
 import type { MainTabParamList } from './types';
 
@@ -15,7 +15,7 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 
 const TAB_ICONS: Record<keyof MainTabParamList, FeatherIconName> = {
   Explore: 'compass',
-  Search: 'search',
+  Journals: 'book-open',
   Favourites: 'heart',
   Profile: 'user',
 };
@@ -62,9 +62,9 @@ export const MainTabs: React.FC = () => {
         options={{ tabBarButtonTestID: 'tab-explore' }}
       />
       <Tab.Screen
-        name="Search"
-        component={SearchScreen}
-        options={{ tabBarButtonTestID: 'tab-search' }}
+        name="Journals"
+        component={AllJournalsScreen}
+        options={{ tabBarButtonTestID: 'tab-journals' }}
       />
       <Tab.Screen
         name="Favourites"

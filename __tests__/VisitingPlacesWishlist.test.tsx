@@ -248,14 +248,19 @@ describe('Visiting Places & Wishlist', () => {
 
     expect(hasText(root, 'Eiffel Tower')).toBe(true);
 
-    // Open Search, open France CountryDetails, verify Wikipedia places load
+    // Open Explore, filter by Europe, open France CountryDetails, verify Wikipedia places load
     await ReactTestRenderer.act(async () => {
-      byTestId(root, 'tab-search').props.onPress();
+      byTestId(root, 'tab-explore').props.onPress();
     });
     await flush(3);
 
-    const searchScreen = byTestId(root, 'search-tab-screen');
-    const franceCard = searchScreen.findAll(
+    await ReactTestRenderer.act(async () => {
+      byTestId(root, 'region-chip-Europe').props.onPress();
+    });
+    await flush(2);
+
+    const homeScreen = byTestId(root, 'home-screen');
+    const franceCard = homeScreen.findAll(
       (node) =>
         node.props.accessibilityLabel === 'France, Europe' &&
         node.props.onPress,

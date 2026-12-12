@@ -132,7 +132,7 @@ export const FavouritesScreen: React.FC<FavouritesScreenProps> = ({
   }, [dispatch, lastRemoved]);
 
   const handleOpenAllJournals = useCallback(() => {
-    navigation.getParent()?.navigate('AllJournals');
+    navigation.navigate('Journals');
   }, [navigation]);
 
   const handleExploreDestinations = useCallback(() => {

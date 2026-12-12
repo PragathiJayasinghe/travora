@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
   Alert,
   RefreshControl,
@@ -10,7 +10,6 @@ import { Feather } from '@expo/vector-icons';
 import {
   AppCard,
   AppHeader,
-  AppText,
   Divider,
   EmptyState,
   ErrorState,
@@ -19,7 +18,6 @@ import {
   PrimaryButton,
   ScreenContainer,
   SectionHeader,
-  TextButton,
 } from '@/components';
 import { JournalEntryCard } from '@/features/journal/components/JournalEntryCard';
 import {
@@ -37,7 +35,7 @@ import { selectIsUsingOfflineCache } from '@/features/profile/store/preferencesS
 import type { RootStackScreenProps } from '@/navigation/types';
 import { JournalEntry } from '@/storage/journalStorage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { layout, radius, spacing, useAppTheme } from '@/theme';
+import { layout, spacing, useAppTheme } from '@/theme';
 import { useGetCountryByCodeQuery } from '../api/countriesApi';
 import { CountryHero } from '../components/CountryHero';
 import { CountryIdentityCard } from '../components/CountryIdentityCard';
@@ -82,7 +80,6 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
     () => new Set(wishlistPlaces.map((item) => item.id)),
     [wishlistPlaces],
   );
-  const [showFavoritePrompt, setShowFavoritePrompt] = useState(false);
 
   const {
     data: country,
@@ -105,13 +102,6 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
     },
     { skip: !country?.name },
   );
-
-  // Dismiss the non-favourite journal notice automatically once saved.
-  useEffect(() => {
-    if (isFavorite && showFavoritePrompt) {
-      setShowFavoritePrompt(false);
-    }
-  }, [isFavorite, showFavoritePrompt]);
 
   const handleBack = useCallback(() => {
     navigation.goBack();
@@ -136,30 +126,18 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
   }, [country?.name, refetch, refetchPlaces]);
 
   const handleOpenJournal = useCallback(() => {
-    if (!isFavorite) {
-      setShowFavoritePrompt(true);
-      return;
-    }
     navigation.navigate('TravelJournal', { cca3 });
-  }, [cca3, isFavorite, navigation]);
+  }, [cca3, navigation]);
 
   const handleCreateFirstMemory = useCallback(() => {
-    if (!isFavorite) {
-      setShowFavoritePrompt(true);
-      return;
-    }
     navigation.navigate('TravelJournal', { cca3, openComposer: true });
-  }, [cca3, isFavorite, navigation]);
+  }, [cca3, navigation]);
 
   const handleEditMemory = useCallback(
     (entry: JournalEntry) => {
-      if (!isFavorite) {
-        setShowFavoritePrompt(true);
-        return;
-      }
       navigation.navigate('TravelJournal', { cca3, editEntryId: entry.id });
     },
-    [cca3, isFavorite, navigation],
+    [cca3, navigation],
   );
 
   const handleDeleteMemory = useCallback(
@@ -441,55 +419,13 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
 
         {/* Personal Travel Journal entry point */}
         <View style={styles.journalSection}>
-          {showFavoritePrompt && !isFavorite ? (
-            <View
-              accessibilityRole="alert"
-              style={[
-                styles.favoriteNotice,
-                {
-                  backgroundColor: colors.primarySoft,
-                  borderColor: colors.secondary,
-                },
-              ]}
-              testID="journal-favorite-required-notice"
-            >
-              <View style={styles.noticeRow}>
-                <Feather
-                  name="info"
-                  size={18}
-                  color={colors.primary}
-                  style={styles.noticeIcon}
-                />
-                <AppText
-                  variant="bodySmall"
-                  color="textPrimary"
-                  style={styles.noticeText}
-                >
-                  Save {country.name} to your favourites first to create
-                  personal travel notes and photos.
-                </AppText>
-              </View>
-              <TextButton
-                label="Add to Favourites"
-                leadingIcon="heart"
-                size="sm"
-                onPress={handleToggleFavorite}
-                testID="journal-add-favorite-button"
-              />
-            </View>
-          ) : null}
-
           <PrimaryButton
             label="Open Travel Journal"
             leadingIcon="book-open"
             size="lg"
             fullWidth
             onPress={handleOpenJournal}
-            accessibilityHint={
-              isFavorite
-                ? `Opens your personal travel journal for ${country.name}`
-                : 'Requires saving this country to favourites first'
-            }
+            accessibilityHint={`Opens your personal travel journal for ${country.name}`}
             testID="open-travel-journal-button"
           />
         </View>
@@ -532,22 +468,5 @@ const styles = StyleSheet.create({
   journalSection: {
     marginTop: spacing.xl,
     gap: spacing.md,
-  },
-  favoriteNotice: {
-    borderWidth: 1,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    gap: spacing.xs,
-  },
-  noticeRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-  },
-  noticeIcon: {
-    marginRight: spacing.sm,
-    marginTop: 2,
-  },
-  noticeText: {
-    flex: 1,
   },
 });

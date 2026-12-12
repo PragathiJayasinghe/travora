@@ -188,7 +188,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
   }, [navigation]);
 
   const handleOpenAllJournals = useCallback(() => {
-    navigation.getParent()?.navigate('AllJournals');
+    navigation.navigate('Journals');
   }, [navigation]);
 
   const handleLogoutPress = useCallback(() => {

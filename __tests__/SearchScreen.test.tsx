@@ -58,11 +58,6 @@ async function openSearchScreen() {
   });
   await flush(5);
 
-  await ReactTestRenderer.act(async () => {
-    byTestId(tree as ReactTestRenderer.ReactTestRenderer, 'explore-search-trigger').props.onPress();
-  });
-  await flush(3);
-
   return { root: tree as ReactTestRenderer.ReactTestRenderer, store };
 }
 
@@ -85,13 +80,11 @@ afterEach(async () => {
   await flush(1);
 });
 
-describe('Search / Discover Screen', () => {
-  it('loads cached countries, updates count on region filter and search, and shows empty state when no match', async () => {
+describe('Explore Search & Region Filters', () => {
+  it('filters cached countries by region and debounced search, and shows empty state when no match', async () => {
     const { root } = await openSearchScreen();
 
-    expect(queryByTestId(root, 'search-tab-screen')).not.toBeNull();
-    expect(hasText(root, 'Discover countries')).toBe(true);
-    expect(hasText(root, '7 countries')).toBe(true);
+    expect(queryByTestId(root, 'home-screen')).not.toBeNull();
 
     // Filter by Europe -> 3 countries (Iceland, Italy, Portugal)
     await ReactTestRenderer.act(async () => {
@@ -120,18 +113,24 @@ describe('Search / Discover Screen', () => {
     expect(hasText(root, '1 country')).toBe(true);
     expect(hasText(root, 'Portugal')).toBe(true);
 
-    // Clear search -> restores all 7 countries immediately
+    // Clear search -> returns to Explore highlights
     await ReactTestRenderer.act(async () => {
       byTestId(root, 'discover-search-input').props.onChangeText('');
     });
-    expect(hasText(root, '7 countries')).toBe(true);
+    await waitDebounce();
+    expect(queryByTestId(root, 'featured-destination-card')).not.toBeNull();
   });
 
-  it('toggles favourites in Redux and navigates to CountryDetails with cca3', async () => {
+  it('toggles favourites in Redux and navigates to CountryDetails with cca3 from filtered results', async () => {
     const { root, store } = await openSearchScreen();
 
-    const searchScreen = byTestId(root, 'search-tab-screen');
-    const favoriteBtn = searchScreen.findAll(
+    // Filter by Europe to show Portugal in the search grid
+    await ReactTestRenderer.act(async () => {
+      byTestId(root, 'region-chip-Europe').props.onPress();
+    });
+
+    const homeScreen = byTestId(root, 'home-screen');
+    const favoriteBtn = homeScreen.findAll(
       (node) =>
         node.props.testID === 'country-favorite-PRT' && node.props.onPress,
     )[0];
@@ -141,7 +140,7 @@ describe('Search / Discover Screen', () => {
     });
     expect(store.getState().favorites.ids).toEqual(['PRT']);
 
-    const portugalCard = searchScreen.findAll(
+    const portugalCard = homeScreen.findAll(
       (node) =>
         node.props.accessibilityLabel === 'Portugal, Europe' &&
         node.props.onPress,
