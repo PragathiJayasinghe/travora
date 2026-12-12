@@ -127,7 +127,7 @@ describe('Home / Explore Screen', () => {
     expect(hasText(root, 'Reykjavik')).toBe(true);
   });
 
-  it('navigates to Search with region filter when tapping a region card', async () => {
+  it('filters countries by region right on Explore when tapping a region card', async () => {
     const { root } = await renderAuthenticatedApp();
 
     const europeCard = root.root.findAll(
@@ -141,22 +141,22 @@ describe('Home / Explore Screen', () => {
     });
     await flush();
 
-    expect(queryByTestId(root, 'search-tab-screen')).not.toBeNull();
+    expect(queryByTestId(root, 'home-screen')).not.toBeNull();
     expect(
       byTestId(root, 'region-chip-Europe').props.accessibilityState.selected,
     ).toBe(true);
     expect(hasText(root, '3 countries')).toBe(true);
   });
 
-  it('navigates to Search when tapping the search bar', async () => {
+  it('opens the Journals tab from the bottom navigation bar', async () => {
     const { root } = await renderAuthenticatedApp();
 
     await ReactTestRenderer.act(async () => {
-      byTestId(root, 'explore-search-trigger').props.onPress();
+      byTestId(root, 'tab-journals').props.onPress();
     });
-    await flush();
+    await flush(2);
 
-    expect(queryByTestId(root, 'search-tab-screen')).not.toBeNull();
+    expect(queryByTestId(root, 'all-journals-screen')).not.toBeNull();
   });
 
   it('displays error state and retries when REST Countries fails', async () => {

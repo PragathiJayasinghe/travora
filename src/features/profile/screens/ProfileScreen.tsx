@@ -188,7 +188,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
   }, [navigation]);
 
   const handleOpenAllJournals = useCallback(() => {
-    navigation.getParent()?.navigate('AllJournals');
+    navigation.navigate('Journals');
   }, [navigation]);
 
   const handleLogoutPress = useCallback(() => {
@@ -357,7 +357,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
           <SettingsRow
             icon="globe"
             title="Distance units"
-            description="Choose how distances are displayed."
+            description="Display country land area in km² or mi²."
             valueLabel={distanceLabel}
             onPress={() => setShowDistanceSheet(true)}
             testID="settings-distance-row"

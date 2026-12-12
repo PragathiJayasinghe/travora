@@ -9,7 +9,7 @@ import {
 import { Feather } from '@expo/vector-icons';
 import { AppCard, AppText, CaptionText } from '@/components';
 import { CURATED_COUNTRY_IMAGES } from '@/features/countries/utils/countryFilters';
-import { colors, fontFamilies, spacing } from '@/theme';
+import { fontFamilies, radius, spacing, useAppTheme } from '@/theme';
 import {
   FavouriteCountryItem,
   formatJournalCountLabel,
@@ -33,6 +33,7 @@ const MEDIA_WIDTH = 104;
  */
 export const FavouriteCountryCard: React.FC<FavouriteCountryCardProps> =
   React.memo(({ item, onPressCountry, onPressJournal, onRemoveFavorite }) => {
+    const { colors } = useAppTheme();
     const { cca3, country, journalCount } = item;
     const curatedImage = CURATED_COUNTRY_IMAGES[cca3];
 
@@ -76,6 +77,7 @@ export const FavouriteCountryCard: React.FC<FavouriteCountryCardProps> =
             testID={`favourite-open-details-${cca3}`}
             style={({ pressed }) => [
               styles.media,
+              { backgroundColor: colors.surfaceSubtle },
               pressed ? styles.pressed : undefined,
             ]}
           >
@@ -96,7 +98,12 @@ export const FavouriteCountryCard: React.FC<FavouriteCountryCardProps> =
                 }
               />
             ) : (
-              <View style={styles.fallbackMedia}>
+              <View
+                style={[
+                  styles.fallbackMedia,
+                  { backgroundColor: colors.primarySoft },
+                ]}
+              >
                 <AppText variant="h1">{flagEmoji}</AppText>
               </View>
             )}
@@ -142,13 +149,14 @@ export const FavouriteCountryCard: React.FC<FavouriteCountryCardProps> =
                 accessibilityRole="button"
                 accessibilityLabel={`Remove ${displayName} from favourites`}
                 testID={`favourite-remove-${cca3}`}
-                hitSlop={12}
+                hitSlop={10}
                 style={({ pressed }) => [
                   styles.heartButton,
-                  pressed ? styles.pressed : undefined,
+                  { backgroundColor: colors.primary },
+                  pressed ? styles.heartPressed : undefined,
                 ]}
               >
-                <Feather name="heart" size={18} color={colors.primary} />
+                <Feather name="heart" size={14} color={colors.textOnPrimary} />
               </Pressable>
             </View>
 
@@ -200,7 +208,6 @@ const styles = StyleSheet.create({
   media: {
     width: MEDIA_WIDTH,
     height: CARD_HEIGHT,
-    backgroundColor: colors.surfaceSubtle,
   },
   image: {
     width: MEDIA_WIDTH,
@@ -210,7 +217,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.primarySoft,
   },
   content: {
     flex: 1,
@@ -242,10 +248,15 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   heartButton: {
-    width: 28,
-    height: 28,
+    width: 30,
+    height: 30,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  heartPressed: {
+    opacity: 0.85,
+    transform: [{ scale: 0.92 }],
   },
   bottomRow: {
     flexDirection: 'row',

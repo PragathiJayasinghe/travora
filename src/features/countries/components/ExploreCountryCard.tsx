@@ -109,15 +109,16 @@ export const ExploreCountryCard: React.FC<ExploreCountryCardProps> = React.memo(
           <View style={styles.favoriteButton}>
             <IconButton
               icon="heart"
-              variant="overlay"
+              variant={isFavorite ? 'filled' : 'overlay'}
               size="sm"
-              iconColor={isFavorite ? 'primary' : 'textPrimary'}
+              iconColor={isFavorite ? 'textOnPrimary' : 'textPrimary'}
               onPress={() => onToggleFavorite(country.cca3)}
               accessibilityLabel={
                 isFavorite
                   ? `Remove ${country.name} from favourites`
                   : `Add ${country.name} to favourites`
               }
+              accessibilityState={{ selected: isFavorite }}
               testID={`country-favorite-${country.cca3}`}
             />
           </View>

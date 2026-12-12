@@ -7,6 +7,7 @@ import {
   countriesApi,
   deduplicateAndSortCountries,
 } from '@/features/countries/api/countriesApi';
+import { placesApi } from '@/features/places';
 import { AppStore, createAppStore } from '@/store';
 import {
   byTestId,
@@ -122,6 +123,7 @@ afterEach(async () => {
   }
   if (activeStore) {
     activeStore.dispatch(countriesApi.util.resetApiState());
+    activeStore.dispatch(placesApi.util.resetApiState());
     activeStore = undefined;
   }
   await flush(1);
@@ -153,17 +155,7 @@ describe('Offline Country Data Fallback', () => {
     expect(queryByTestId(root, 'featured-destination-card')).not.toBeNull();
     expect(queryByTestId(root, 'popular-country-card-JPN')).not.toBeNull();
 
-    // Search filters cached countries offline + handles empty search cleanly
-    await ReactTestRenderer.act(async () => {
-      byTestId(root, 'explore-search-trigger').props.onPress();
-    });
-    await flush(3);
-
-    expect(hasText(root, "You're offline. Searching cached countries.")).toBe(
-      true,
-    );
-    expect(hasText(root, '7 countries')).toBe(true);
-
+    // Search filters cached countries offline right on Explore + handles empty search cleanly
     await ReactTestRenderer.act(async () => {
       byTestId(root, 'discover-search-input').props.onChangeText('Atlantis');
     });
@@ -174,6 +166,7 @@ describe('Offline Country Data Fallback', () => {
     await ReactTestRenderer.act(async () => {
       byTestId(root, 'discover-search-input').props.onChangeText('');
     });
+    await waitDebounce();
     setOnline();
     const retryBtn = root.root.findAll(
       (node) => node.props.label === 'Retry' && node.props.onPress,

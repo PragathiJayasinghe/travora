@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import App from '../App';
 import { countriesApi } from '@/features/countries/api/countriesApi';
+import { placesApi } from '@/features/places';
 import { AppStore, createAppStore } from '@/store';
 import { JournalEntriesByCountry } from '@/storage/journalStorage';
 import {
@@ -101,6 +102,7 @@ afterEach(async () => {
   }
   if (activeStore) {
     activeStore.dispatch(countriesApi.util.resetApiState());
+    activeStore.dispatch(placesApi.util.resetApiState());
     activeStore = undefined;
   }
   await flush(1);
@@ -121,17 +123,8 @@ describe('CountryDetailsScreen', () => {
     expect(hasText(root, '+81')).toBe(true);
   });
 
-  it('requires favouriting before opening Travel Journal, persists favourite, and navigates to TravelJournal', async () => {
+  it('persists favourites and opens Travel Journal directly for any country', async () => {
     const { root, store } = await openCountryDetails();
-
-    // Non-favourite cannot open Travel Journal directly
-    await ReactTestRenderer.act(async () => {
-      byTestId(root, 'open-travel-journal-button').props.onPress();
-    });
-    expect(
-      queryByTestId(root, 'journal-favorite-required-notice'),
-    ).not.toBeNull();
-    expect(queryByTestId(root, 'travel-journal-screen')).toBeNull();
 
     // Save to favourites and verify AsyncStorage persistence
     await ReactTestRenderer.act(async () => {
@@ -146,7 +139,12 @@ describe('CountryDetailsScreen', () => {
       JSON.stringify(['JPN']),
     );
 
-    // Now Open Travel Journal navigates with cca3
+    // Unfavourite again and verify Open Travel Journal still opens directly without a favourite gate
+    await ReactTestRenderer.act(async () => {
+      byTestId(root, 'country-details-favorite-button').props.onPress();
+    });
+    await flush();
+
     await ReactTestRenderer.act(async () => {
       byTestId(root, 'open-travel-journal-button').props.onPress();
     });

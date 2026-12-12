@@ -1,4 +1,5 @@
 import {
+  formatArea,
   formatCurrencies,
   formatLanguages,
   formatPopulation,
@@ -34,5 +35,11 @@ describe('countryFormatters', () => {
       ]),
     ).toBe('Swiss franc (CHF · Fr.), Euro (EUR)');
     expect(formatCurrencies([])).toBe('Not available');
+  });
+
+  it('formats land area in metric (km²) and imperial (mi²) units', () => {
+    expect(formatArea(377930, 'metric')).toBe('377,930 km²');
+    expect(formatArea(377930, 'imperial')).toBe('145,920 mi²');
+    expect(formatArea(null, 'metric')).toBe('Not available');
   });
 });

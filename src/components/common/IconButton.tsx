@@ -127,6 +127,7 @@ export const IconButton: React.FC<IconButtonProps> = ({
               variant === 'surface' || variant === 'overlay'
                 ? shadows.sm
                 : undefined,
+              pressed && !isDisabled ? styles.pressedScale : undefined,
             ]}
           >
             {loading ? (
@@ -159,5 +160,8 @@ const styles = StyleSheet.create({
   },
   surfaceBorder: {
     borderWidth: 1,
+  },
+  pressedScale: {
+    transform: [{ scale: 0.92 }],
   },
 });

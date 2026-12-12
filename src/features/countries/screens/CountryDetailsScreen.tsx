@@ -1,10 +1,15 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, RefreshControl, StyleSheet, View } from 'react-native';
+import React, { useCallback, useMemo } from 'react';
+import {
+  Alert,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import {
   AppCard,
   AppHeader,
-  AppText,
   Divider,
   EmptyState,
   ErrorState,
@@ -13,18 +18,27 @@ import {
   PrimaryButton,
   ScreenContainer,
   SectionHeader,
-  TextButton,
 } from '@/components';
 import { JournalEntryCard } from '@/features/journal/components/JournalEntryCard';
 import {
   deleteJournalEntryAndPersist,
   selectJournalEntriesForCountry,
 } from '@/features/journal/store/journalSlice';
-import { selectIsUsingOfflineCache } from '@/features/profile/store/preferencesSlice';
+import {
+  PlaceCard,
+  selectWishlistPlaces,
+  toggleWishlistPlaceAndPersist,
+  useGetPlacesByCountryQuery,
+  VisitingPlace,
+} from '@/features/places';
+import {
+  selectIsUsingOfflineCache,
+  selectPreferences,
+} from '@/features/profile/store/preferencesSlice';
 import type { RootStackScreenProps } from '@/navigation/types';
 import { JournalEntry } from '@/storage/journalStorage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { colors, layout, radius, spacing } from '@/theme';
+import { layout, spacing, useAppTheme } from '@/theme';
 import { useGetCountryByCodeQuery } from '../api/countriesApi';
 import { CountryHero } from '../components/CountryHero';
 import { CountryIdentityCard } from '../components/CountryIdentityCard';
@@ -36,6 +50,7 @@ import {
 } from '../store/favoritesSlice';
 import { CURATED_COUNTRY_IMAGES } from '../utils/countryFilters';
 import {
+  formatArea,
   formatCurrencies,
   formatLanguages,
   formatPopulation,
@@ -57,13 +72,19 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
 }) => {
   const { cca3 } = route.params;
   const dispatch = useAppDispatch();
+  const { colors } = useAppTheme();
 
   const isFavorite = useAppSelector((state) => selectIsFavorite(state, cca3));
   const isUsingOfflineCache = useAppSelector(selectIsUsingOfflineCache);
+  const { distanceUnit } = useAppSelector(selectPreferences);
   const memories = useAppSelector((state) =>
     selectJournalEntriesForCountry(state, cca3),
   );
-  const [showFavoritePrompt, setShowFavoritePrompt] = useState(false);
+  const wishlistPlaces = useAppSelector(selectWishlistPlaces);
+  const wishlistedIds = useMemo(
+    () => new Set(wishlistPlaces.map((item) => item.id)),
+    [wishlistPlaces],
+  );
 
   const {
     data: country,
@@ -73,12 +94,19 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
     refetch,
   } = useGetCountryByCodeQuery(cca3);
 
-  // Dismiss the non-favourite journal notice automatically once saved.
-  useEffect(() => {
-    if (isFavorite && showFavoritePrompt) {
-      setShowFavoritePrompt(false);
-    }
-  }, [isFavorite, showFavoritePrompt]);
+  const {
+    data: places = [],
+    isLoading: isLoadingPlaces,
+    isError: isPlacesError,
+    refetch: refetchPlaces,
+  } = useGetPlacesByCountryQuery(
+    {
+      cca3,
+      countryName: country?.name ?? '',
+      capital: country?.capital ?? undefined,
+    },
+    { skip: !country?.name },
+  );
 
   const handleBack = useCallback(() => {
     navigation.goBack();
@@ -88,35 +116,33 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
     dispatch(toggleFavoriteAndPersist(cca3));
   }, [cca3, dispatch]);
 
+  const handleToggleWishlistPlace = useCallback(
+    (place: VisitingPlace) => {
+      dispatch(toggleWishlistPlaceAndPersist(place));
+    },
+    [dispatch],
+  );
+
   const handleRefresh = useCallback(() => {
     refetch();
-  }, [refetch]);
+    if (country?.name) {
+      refetchPlaces();
+    }
+  }, [country?.name, refetch, refetchPlaces]);
 
   const handleOpenJournal = useCallback(() => {
-    if (!isFavorite) {
-      setShowFavoritePrompt(true);
-      return;
-    }
     navigation.navigate('TravelJournal', { cca3 });
-  }, [cca3, isFavorite, navigation]);
+  }, [cca3, navigation]);
 
   const handleCreateFirstMemory = useCallback(() => {
-    if (!isFavorite) {
-      setShowFavoritePrompt(true);
-      return;
-    }
     navigation.navigate('TravelJournal', { cca3, openComposer: true });
-  }, [cca3, isFavorite, navigation]);
+  }, [cca3, navigation]);
 
   const handleEditMemory = useCallback(
     (entry: JournalEntry) => {
-      if (!isFavorite) {
-        setShowFavoritePrompt(true);
-        return;
-      }
       navigation.navigate('TravelJournal', { cca3, editEntryId: entry.id });
     },
-    [cca3, isFavorite, navigation],
+    [cca3, navigation],
   );
 
   const handleDeleteMemory = useCallback(
@@ -207,6 +233,15 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
       icon: 'tag',
     },
   ];
+
+  if (typeof country.area === 'number' && country.area > 0) {
+    infoRows.push({
+      key: 'area',
+      label: 'Land Area',
+      value: formatArea(country.area, distanceUnit),
+      icon: 'maximize-2',
+    });
+  }
 
   if (country.drivingSide) {
     infoRows.push({
@@ -309,6 +344,56 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
           </AppCard>
         </View>
 
+        {/* Places to Visit section */}
+        <View style={styles.section} testID="country-places-section">
+          <SectionHeader
+            title="Places to Visit"
+            subtitle={
+              places.length > 0
+                ? `${places.length} top ${places.length === 1 ? 'spot' : 'spots'} to add to your wishlist`
+                : `Top landmarks and attractions in ${country.name}`
+            }
+          />
+
+          {isLoadingPlaces ? (
+            <AppCard padding="md" borderRadiusSize="lg" shadow="sm">
+              <LoadingIndicator message={`Finding places in ${country.name}...`} />
+            </AppCard>
+          ) : isPlacesError ? (
+            <AppCard padding="md" borderRadiusSize="lg" shadow="sm">
+              <ErrorState
+                title="Could not load visiting places"
+                message="Check your connection and try again."
+                onRetry={refetchPlaces}
+              />
+            </AppCard>
+          ) : places.length === 0 ? (
+            <AppCard padding="md" borderRadiusSize="lg" shadow="sm">
+              <EmptyState
+                icon="map-pin"
+                title="No places found yet"
+                description={`We couldn't find attraction highlights for ${country.name} right now.`}
+              />
+            </AppCard>
+          ) : (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.placesCarousel}
+            >
+              {places.map((place) => (
+                <PlaceCard
+                  key={place.id}
+                  place={place}
+                  variant="carousel"
+                  isWishlisted={wishlistedIds.has(place.id)}
+                  onToggleWishlist={handleToggleWishlistPlace}
+                />
+              ))}
+            </ScrollView>
+          )}
+        </View>
+
         {/* Your Travel Memories section */}
         <View style={styles.section} testID="country-memories-section">
           <SectionHeader
@@ -348,49 +433,13 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
 
         {/* Personal Travel Journal entry point */}
         <View style={styles.journalSection}>
-          {showFavoritePrompt && !isFavorite ? (
-            <View
-              accessibilityRole="alert"
-              style={styles.favoriteNotice}
-              testID="journal-favorite-required-notice"
-            >
-              <View style={styles.noticeRow}>
-                <Feather
-                  name="info"
-                  size={18}
-                  color={colors.primary}
-                  style={styles.noticeIcon}
-                />
-                <AppText
-                  variant="bodySmall"
-                  color="textPrimary"
-                  style={styles.noticeText}
-                >
-                  Save {country.name} to your favourites first to create
-                  personal travel notes and photos.
-                </AppText>
-              </View>
-              <TextButton
-                label="Add to Favourites"
-                leadingIcon="heart"
-                size="sm"
-                onPress={handleToggleFavorite}
-                testID="journal-add-favorite-button"
-              />
-            </View>
-          ) : null}
-
           <PrimaryButton
             label="Open Travel Journal"
             leadingIcon="book-open"
             size="lg"
             fullWidth
             onPress={handleOpenJournal}
-            accessibilityHint={
-              isFavorite
-                ? `Opens your personal travel journal for ${country.name}`
-                : 'Requires saving this country to favourites first'
-            }
+            accessibilityHint={`Opens your personal travel journal for ${country.name}`}
             testID="open-travel-journal-button"
           />
         </View>
@@ -426,27 +475,12 @@ const styles = StyleSheet.create({
   memoriesList: {
     gap: spacing.md,
   },
+  placesCarousel: {
+    gap: spacing.md,
+    paddingVertical: spacing.xs,
+  },
   journalSection: {
     marginTop: spacing.xl,
     gap: spacing.md,
-  },
-  favoriteNotice: {
-    backgroundColor: colors.primarySoft,
-    borderWidth: 1,
-    borderColor: colors.secondary,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    gap: spacing.xs,
-  },
-  noticeRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-  },
-  noticeIcon: {
-    marginRight: spacing.sm,
-    marginTop: 2,
-  },
-  noticeText: {
-    flex: 1,
   },
 });

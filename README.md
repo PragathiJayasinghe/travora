@@ -1,113 +1,124 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Travora — Travel & Countries Discovery App
 
-# Getting Started
+**IN3210 Mobile Applications Development — Assignment 2**  
+- **Student Index:** `234093`  
+- **Domain (last digit `3`):** Travel & Countries  
+- **Mandatory Twist (2nd-last digit `9`):** Personal Notes & Photos  
+- **Bonus Feature:** Dark Mode toggle persisted across app restarts  
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+Travora is a cross-platform mobile application built with **React Native (0.88.2)**, **Expo SDK 58**, and **TypeScript**. Users can sign in securely, explore countries around the globe, discover top visiting places, build a favourite countries & places wishlist, and keep a persistent **Personal Travel Journal** with notes and camera/gallery photos attached to their favourite countries.
 
-## Step 1: Start Metro
+---
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Key Features
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+1. **Onboarding & Secure Authentication**
+   - 3-screen swipeable onboarding with clickable animated pagination dots (shown on first launch only).
+   - Login and simulated Registration with full form validation ([loginValidation.ts](src/features/auth/validation/loginValidation.ts), [registerValidation.ts](src/features/auth/validation/registerValidation.ts)).
+   - Authentication against **DummyJSON** (`POST /auth/login`, `GET /auth/me`, and simulated `POST /users/add` with email-to-username resolution).
+   - Access and refresh tokens stored exclusively in **iOS Keychain / Android Keystore** via `expo-secure-store` (never in `AsyncStorage`). Logout clears secure tokens while preserving saved favourites and travel journals.
 
-```sh
-# Using npm
-npm start
+2. **Unified Explore & Visiting Places**
+   - **Explore (Home):** Personalized greeting, built-in debounced search (name, official name, capital, region, subregion), region filter chips (`All`, `Europe`, `Asia`, `Africa`, `Americas`, `Oceania`), Featured Destination, Popular Countries grid, and Explore by Region cards with loading, error (with retry), empty, and offline states.
+   - **Journals Tab:** Dedicated bottom tab (`Journals`) listing all travel journal memories across countries with summary stats (countries, memories, photos) and direct navigation into each country's journal.
+   - **Country Details:** Receives only `cca3` via typed route params, loads its own data, displays overview metrics, languages/currencies, **Places to Visit** (curated highlights + keyless Wikipedia API with **Add to Wishlist** toggle), and **Your Travel Memories** directly on the screen.
 
-# OR using Yarn
-yarn start
+3. **Favourites & Wishlist**
+   - Add/remove favourite countries from Explore, Search, or Country Details with instant Redux updates, an Undo banner on removal, and `AsyncStorage` persistence across restarts.
+   - Segmented **Countries / Wishlist Places** switch inside the Favourites tab so users can manage both saved countries and wishlisted landmarks in one place.
+
+4. **Mandatory Twist — Personal Notes & Photos**
+   - Attach travel notes and photos (from **Camera** or **Photo Library** via `expo-image-picker`) to any favourite country.
+   - Camera and gallery permissions are explicitly requested and handled gracefully when denied.
+   - Selected photos are copied into persistent app storage (`expo-file-system` under `travora-journal/`) so images survive app restarts and temporary cache cleanup.
+   - Notes and photos are displayed directly on **Country Details**, **Travel Journal**, and **All Journals**, and can be edited or deleted (deleting an entry cleans up its stored photo file).
+
+5. **Bonus Feature — Persisted Dark Mode**
+   - Toggle **Dark mode** inside **Profile → Application Settings**.
+   - Persisted under `@travora/user_preferences` in `AsyncStorage` and restored automatically on startup, updating `ThemeProvider`, `StatusBar`, React Navigation themes, tab bar, and all UI components.
+
+6. **Profile & Offline Support**
+   - Edit Profile screen supporting profile photo updates (camera/gallery, persisted via `expo-file-system`), password update, and read-only username display.
+   - Offline country cache (`@travora/offline_countries_cache`) with automatic fallback and `OfflineBanner` indicators when the network is unavailable.
+
+---
+
+## Public APIs & Justification
+
+| Purpose | API | Justification |
+|---|---|---|
+| **Countries** | `https://www.apicountries.com/` (`GET /countries`, `GET /alpha/{cca3}`) | The originally suggested `restcountries.com/v3.1` endpoint was deprecated (returning `{ success: false }` errors) and newer versions require a paid/registered API key. `apicountries.com` is a free, keyless drop-in public API in the exact same Travel & Countries domain returning flags, capitals, regions, populations, languages, currencies, and timezones. |
+| **Visiting Places** | Curated local highlights + Wikipedia MediaWiki API (`https://en.wikipedia.org/w/api.php`) | Country APIs do not provide tourist attraction photos or descriptions. Featured destinations use curated landmarks (instant & offline-ready), while all other countries query Wikipedia's free, keyless `pageimages` + `extracts` API. |
+| **Authentication** | DummyJSON (`https://dummyjson.com/auth/login`, `/auth/me`, `/users/add`, `/users/{id}`) | Required by the assignment brief for login, session verification, and simulated registration. |
+
+---
+
+## State Management Choice
+
+Travora uses **Redux Toolkit** combining **RTK Query** and **Async Thunks**:
+- **RTK Query (`countriesApi`, `placesApi`):** Chosen for remote server state because it provides automatic request deduplication, in-memory caching, loading/fetching/error states, and `refetch()` out of the box—eliminating manual boilerplate reducers for API responses. Custom `baseQuery` logic also enables seamless fallback to cached offline countries when requests fail.
+- **Async Thunks (`authSlice`, `favoritesSlice`, `journalSlice`, `wishlistSlice`, `preferencesSlice`):** Chosen for imperative side-effects that coordinate local device APIs (`expo-secure-store`, `AsyncStorage`, `expo-file-system`, `expo-notifications`) with Redux state updates. Thunks keep async workflows readable, strictly typed with TypeScript, and straightforward to test in Jest.
+
+---
+
+## Key Decisions
+
+1. **Feature-Based Folder Architecture + Centralized Theme System**  
+   Code is organized by domain feature under `src/features/` (`auth`, `countries`, `favourites`, `journal`, `onboarding`, `places`, `profile`) rather than flat `screens/` and `reducers/` folders. Shared primitives live in `src/components/` and design tokens (light/dark palettes, spacing, radius, shadows, Inter typography) live in `src/theme/`. This keeps each feature cohesive, avoids duplicate UI styling, and made adding Dark Mode across the entire app straightforward via a single `ThemeProvider` and `useAppTheme()` hook.
+
+2. **Persistent Photo Storage & Android Expo Go Picker Recovery for the Personal Notes & Photos Twist**  
+   `expo-image-picker` returns temporary cache URIs that the OS can evict between launches. To guarantee photos persist across app restarts, [journalPhotoStorage.ts](src/features/journal/services/journalPhotoStorage.ts) copies every picked image into the app's permanent `Paths.document/travora-journal/` directory using the Expo SDK 58 `File`/`Directory` API, and deletes the file when a note is deleted or its photo is replaced. Additionally, when testing on Android Expo Go, opening the native gallery with `allowsEditing: true` caused Android to kill the background JS process; we resolved this by setting `allowsEditing: false`, persisting in-progress drafts in `journalDraftStorage.ts`, and recovering pending picker results on startup via `ImagePicker.getPendingResultAsync()` in [RootNavigator.tsx](src/navigation/RootNavigator.tsx).
+
+3. **Security Separation Between Auth Tokens and User Data**  
+   Auth tokens (`accessToken`, `refreshToken`) are stored strictly in `expo-secure-store` (backed by Android Keystore / iOS Keychain) and are never written to `AsyncStorage`—verified explicitly by Jest assertions in [__tests__/App.test.tsx](__tests__/App.test.tsx). Non-sensitive user data (favourites, wishlist places, journal entries, dark mode preference, offline cache) is stored in `AsyncStorage` so logout clears credentials without destroying the user's saved travel memories.
+
+4. **Hybrid Curated + Wikipedia Strategy for Visiting Places**  
+   To ensure every country—not just a hardcoded handful—shows real attractions with images and descriptions, [placesApi.ts](src/features/places/api/placesApi.ts) serves curated landmarks immediately for featured countries (working even offline) and falls back to the keyless Wikipedia MediaWiki API for all other ~240 countries, filtering out meta/list pages and falling back gracefully if a thumbnail fails to load.
+
+---
+
+## Project Structure
+
+```text
+src/
+├── components/         # Reusable UI library (common, cards, inputs)
+├── features/
+│   ├── auth/           # Login, Register, ForgotPassword, DummyJSON API, SecureStore
+│   ├── countries/      # Home/Explore, Search/Discover, CountryDetails, RTK Query API
+│   ├── favourites/     # Favourites tab (Countries + Wishlist Places switch)
+│   ├── journal/        # Personal Travel Journal, All Journals, persistent photo storage
+│   ├── onboarding/     # 3-screen swipeable onboarding with clickable pagination dots
+│   ├── places/         # Visiting Places API (curated + Wikipedia) & Wishlist slice
+│   └── profile/        # Profile, Edit Profile, Dark Mode & Offline settings
+├── navigation/         # RootNavigator, MainTabs, typed navigation params
+├── storage/            # AsyncStorage wrappers (favourites, journal, wishlist, preferences, cache)
+├── store/              # Redux store configuration & typed hooks
+└── theme/              # Light/dark color palettes, ThemeProvider, typography, spacing, radius
 ```
 
-## Step 2: Build and run your app
+---
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+## Running Locally
 
-### Android
+### Prerequisites
+- Node.js 18+
+- **Expo Go** installed on an Android or iOS device (or an Android/iOS emulator)
 
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+### Install & Start
+```bash
+npm install
+npx expo start
 ```
+Scan the QR code in **Expo Go** (use `npx expo start --tunnel` if your phone and computer are on different networks).
 
-### iOS
+### Demo Login Credentials (DummyJSON)
+- **Username:** `pragathi`
+- **Password:** `pragathi123`  
+*(Registration is simulated via `POST https://dummyjson.com/users/add` per DummyJSON's documented behaviour; new accounts are not persisted on DummyJSON's server.)*
 
-New apps use Swift Package Manager (SPM) for iOS dependencies. `init` sets this up for you, so you do not need CocoaPods or `pod install`.
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
+### Verification Commands
+```bash
+npx tsc --noEmit                     # TypeScript check
+npx eslint .                         # ESLint check
+npx jest --watchAll=false --forceExit # Run all 20 Jest test suites (84 tests)
 ```
-
-When you add or remove a native library, the next iOS build picks up the change. To refresh the Swift Package Manager setup by hand, run:
-
-```sh
-npx react-native spm update
-```
-
-If `init` printed a warning that the Swift Package Manager setup failed, run this command in the project folder, then try again:
-
-```sh
-npx react-native spm add --deintegrate
-```
-
-#### Using CocoaPods instead
-
-To create a new app with CocoaPods, add `--skip-spm` to the `init` command:
-
-```sh
-npx @react-native-community/cli@latest init MyApp --skip-spm
-```
-
-To switch an existing app from Swift Package Manager to CocoaPods, run:
-
-```sh
-npx react-native spm deinit
-bundle install
-cd ios && bundle exec pod install
-```
-
-With CocoaPods, run `bundle exec pod install` again each time you update your native dependencies. For more information, see the [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.

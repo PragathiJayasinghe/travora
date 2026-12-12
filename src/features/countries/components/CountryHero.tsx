@@ -79,9 +79,9 @@ export const CountryHero: React.FC<CountryHeroProps> = ({
 
         <IconButton
           icon="heart"
-          variant="overlay"
+          variant={isFavorite ? 'filled' : 'overlay'}
           size="sm"
-          iconColor={isFavorite ? 'primary' : 'textPrimary'}
+          iconColor={isFavorite ? 'textOnPrimary' : 'textPrimary'}
           onPress={onToggleFavorite}
           accessibilityLabel={
             isFavorite

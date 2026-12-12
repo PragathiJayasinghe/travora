@@ -4,11 +4,10 @@ import type {
   NavigatorScreenParams,
 } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { RegionName } from '@/features/countries/types/country.types';
 
 export type MainTabParamList = {
   Explore: undefined;
-  Search: { query?: string; region?: RegionName } | undefined;
+  Journals: undefined;
   Favourites: undefined;
   Profile: undefined;
 };
@@ -20,10 +19,9 @@ export type RootStackParamList = {
   ForgotPassword: undefined;
   MainTabs: NavigatorScreenParams<MainTabParamList> | undefined;
   CountryDetails: { cca3: string };
-  AllJournals: undefined;
   EditProfile: undefined;
   TravelJournal: {
-    cca3: string;
+    cca3?: string;
     editEntryId?: string;
     recoveredPhotoUri?: string;
     openComposer?: boolean;

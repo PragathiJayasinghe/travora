@@ -2,18 +2,18 @@ import React, { useCallback, useMemo } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import {
   AppCard,
-  AppHeader,
   AppText,
   CaptionText,
   Divider,
   EmptyState,
+  IconButton,
   OfflineBanner,
   ScreenContainer,
 } from '@/components';
 import { useGetAllCountriesQuery } from '@/features/countries/api/countriesApi';
 import { selectFavoriteIds } from '@/features/countries/store/favoritesSlice';
 import { selectIsUsingOfflineCache } from '@/features/profile/store/preferencesSlice';
-import type { RootStackScreenProps } from '@/navigation/types';
+import type { MainTabScreenProps } from '@/navigation/types';
 import { useAppSelector } from '@/store/hooks';
 import { layout, spacing } from '@/theme';
 import { JournalSummaryCard } from '../components/JournalSummaryCard';
@@ -24,7 +24,7 @@ import {
 } from '../selectors/journalSelectors';
 import { selectJournalEntriesByCountry } from '../store/journalSlice';
 
-type AllJournalsScreenProps = RootStackScreenProps<'AllJournals'>;
+type AllJournalsScreenProps = MainTabScreenProps<'Journals'>;
 
 const ListSeparator: React.FC = () => <View style={styles.separator} />;
 
@@ -47,17 +47,17 @@ export const AllJournalsScreen: React.FC<AllJournalsScreenProps> = ({
 
   const handleOpenSummary = useCallback(
     (summary: CountryJournalSummary) => {
-      if (summary.isFavorite) {
-        navigation.navigate('TravelJournal', { cca3: summary.cca3 });
-      } else {
-        navigation.navigate('CountryDetails', { cca3: summary.cca3 });
-      }
+      navigation.getParent()?.navigate('TravelJournal', {
+        cca3: summary.cca3,
+      });
     },
     [navigation],
   );
 
-  const handleGoToFavourites = useCallback(() => {
-    navigation.navigate('MainTabs', { screen: 'Favourites' });
+  const handleAddJournalPress = useCallback(() => {
+    navigation.getParent()?.navigate('TravelJournal', {
+      openComposer: true,
+    });
   }, [navigation]);
 
   const handleRefresh = useCallback(() => {
@@ -71,23 +71,41 @@ export const AllJournalsScreen: React.FC<AllJournalsScreenProps> = ({
     [handleOpenSummary],
   );
 
+  const subtitle =
+    totals.notesCount > 0
+      ? `${totals.notesCount} ${totals.notesCount === 1 ? 'memory' : 'memories'} across ${totals.countriesCount} ${totals.countriesCount === 1 ? 'country' : 'countries'}`
+      : 'Your personal travel diary';
+
   return (
     <ScreenContainer
       padded={false}
-      edges={['top', 'bottom', 'left', 'right']}
+      edges={['top', 'left', 'right']}
       testID="all-journals-screen"
     >
-      <AppHeader
-        title="Travel Journals"
-        subtitle={
-          totals.notesCount > 0
-            ? `${totals.notesCount} ${totals.notesCount === 1 ? 'memory' : 'memories'} across ${totals.countriesCount} ${totals.countriesCount === 1 ? 'country' : 'countries'}`
-            : 'Your personal travel diary'
-        }
-        showBackButton
-        onBackPress={navigation.goBack}
-        bordered
-      />
+      <View style={styles.headerBlock}>
+        <View style={styles.headerRow}>
+          <View style={styles.headerText}>
+            <AppText
+              variant="h1"
+              color="textPrimary"
+              accessibilityRole="header"
+            >
+              Travel Journals
+            </AppText>
+            <CaptionText color="textSecondary" style={styles.subtitle}>
+              {subtitle}
+            </CaptionText>
+          </View>
+          <IconButton
+            icon="plus"
+            variant="tinted"
+            size="md"
+            onPress={handleAddJournalPress}
+            accessibilityLabel="Add new travel journal"
+            testID="all-journals-add-button"
+          />
+        </View>
+      </View>
 
       <OfflineBanner
         visible={isUsingOfflineCache}
@@ -150,9 +168,9 @@ export const AllJournalsScreen: React.FC<AllJournalsScreenProps> = ({
           <EmptyState
             icon="book-open"
             title="No travel journals yet"
-            description="Save a favourite country and record your personal notes and photos to build your travel diary."
-            actionLabel="Go to Favourites"
-            onActionPress={handleGoToFavourites}
+            description="Record your personal travel notes and photos for any country to build your travel diary."
+            actionLabel="Create your first journal"
+            onActionPress={handleAddJournalPress}
             style={styles.emptyState}
           />
         }
@@ -163,6 +181,23 @@ export const AllJournalsScreen: React.FC<AllJournalsScreenProps> = ({
 };
 
 const styles = StyleSheet.create({
+  headerBlock: {
+    paddingHorizontal: layout.screenPaddingHorizontal,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.sm,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
+  headerText: {
+    flex: 1,
+  },
+  subtitle: {
+    marginTop: spacing.xs,
+  },
   offlineBanner: {
     marginHorizontal: layout.screenPaddingHorizontal,
     marginTop: spacing.md,
