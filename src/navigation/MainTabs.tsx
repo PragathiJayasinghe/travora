@@ -1,0 +1,81 @@
+import React, { ComponentProps } from 'react';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Feather } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FavouritesScreen } from '@/features/favourites/screens/FavouritesScreen';
+import { HomeScreen } from '@/features/countries/screens/HomeScreen';
+import { ProfileScreen } from '@/features/profile/screens/ProfileScreen';
+import { SearchScreen } from '@/features/countries/screens/SearchScreen';
+import { fontFamilies, spacing, useAppTheme } from '@/theme';
+import type { MainTabParamList } from './types';
+
+type FeatherIconName = ComponentProps<typeof Feather>['name'];
+
+const Tab = createBottomTabNavigator<MainTabParamList>();
+
+const TAB_ICONS: Record<keyof MainTabParamList, FeatherIconName> = {
+  Explore: 'compass',
+  Search: 'search',
+  Favourites: 'heart',
+  Profile: 'user',
+};
+
+const renderTabIcon =
+  (routeName: keyof MainTabParamList) =>
+  ({ color, size }: { color: string; size: number }) => (
+    <Feather name={TAB_ICONS[routeName]} size={size} color={color} />
+  );
+
+export const MainTabs: React.FC = () => {
+  const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
+  const bottomPadding = Math.max(insets.bottom, spacing.sm);
+
+  return (
+    <Tab.Navigator
+      initialRouteName="Explore"
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarIcon: renderTabIcon(route.name),
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textSecondary,
+        tabBarLabelStyle: {
+          fontFamily: fontFamilies.medium,
+          fontSize: 12,
+        },
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+          borderTopWidth: 1,
+          paddingTop: spacing.xs + 2,
+          paddingBottom: bottomPadding,
+          height: 58 + bottomPadding,
+        },
+        tabBarItemStyle: {
+          minHeight: 48,
+        },
+      })}
+    >
+      <Tab.Screen
+        name="Explore"
+        component={HomeScreen}
+        options={{ tabBarButtonTestID: 'tab-explore' }}
+      />
+      <Tab.Screen
+        name="Search"
+        component={SearchScreen}
+        options={{ tabBarButtonTestID: 'tab-search' }}
+      />
+      <Tab.Screen
+        name="Favourites"
+        component={FavouritesScreen}
+        options={{ tabBarButtonTestID: 'tab-favourites' }}
+      />
+      <Tab.Screen
+        name="Profile"
+        component={ProfileScreen}
+        options={{ tabBarButtonTestID: 'tab-profile' }}
+      />
+    </Tab.Navigator>
+  );
+};

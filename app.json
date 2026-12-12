@@ -1,4 +1,13 @@
 {
-  "name": "Travora",
-  "displayName": "Travora"
+  "expo": {
+    "name": "Travora",
+    "slug": "travora",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-font",
+      "expo-secure-store"
+    ]
+  }
 }
