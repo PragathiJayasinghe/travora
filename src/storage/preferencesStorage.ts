@@ -19,6 +19,11 @@ export async function loadUserPreferences(): Promise<UserPreferences> {
     const data = parsed as Partial<UserPreferences>;
     return {
       homeRegion: data.homeRegion ?? null,
+      profileAvatarUri:
+        typeof data.profileAvatarUri === 'string' &&
+        data.profileAvatarUri.length > 0
+          ? data.profileAvatarUri
+          : null,
       offlineCountriesEnabled: Boolean(data.offlineCountriesEnabled),
       offlineCountriesCount:
         typeof data.offlineCountriesCount === 'number'

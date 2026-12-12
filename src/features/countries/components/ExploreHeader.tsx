@@ -8,6 +8,8 @@ import {
 } from 'react-native';
 import { AppText, CaptionText } from '@/components';
 import { AuthUser } from '@/features/auth';
+import { selectProfileAvatarUri } from '@/features/profile/store/preferencesSlice';
+import { useAppSelector } from '@/store/hooks';
 import { colors, layout, radius, shadows, spacing } from '@/theme';
 import { getTimeOfDayGreeting } from '../api/countriesApi';
 
@@ -35,12 +37,16 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
   user,
   onProfilePress,
 }) => {
+  const customAvatarUri = useAppSelector(selectProfileAvatarUri);
   const [imageFailed, setImageFailed] = useState(false);
 
   const greeting = getTimeOfDayGreeting();
   const displayName = user?.firstName?.trim() || user?.username || 'Traveller';
   const initials = getUserInitials(user);
-  const showAvatarImage = !imageFailed;
+  const avatarSource: ImageSourcePropType =
+    customAvatarUri && !imageFailed
+      ? { uri: customAvatarUri }
+      : DEFAULT_PROFILE_AVATAR;
 
   return (
     <View style={styles.container}>
@@ -73,9 +79,9 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
         ]}
       >
         <View style={styles.avatarCircle}>
-          {showAvatarImage ? (
+          {!imageFailed || customAvatarUri ? (
             <Image
-              source={DEFAULT_PROFILE_AVATAR}
+              source={avatarSource}
               style={styles.avatarImage}
               onError={() => setImageFailed(true)}
               accessibilityLabel={`${displayName}'s profile avatar`}

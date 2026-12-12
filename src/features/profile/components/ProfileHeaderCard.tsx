@@ -9,6 +9,7 @@ const DEFAULT_PROFILE_AVATAR: ImageSourcePropType = require('../../../../assets/
 
 export interface ProfileHeaderCardProps {
   user: AuthUser | null;
+  avatarUri?: string | null;
   savedCount: number;
   journalCount: number;
   onPress?: () => void;
@@ -26,6 +27,7 @@ function getInitials(user: AuthUser | null): string {
 
 export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
   user,
+  avatarUri,
   savedCount,
   journalCount,
   onPress,
@@ -37,7 +39,8 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
     : 'Traveller';
   const usernameLabel = user?.username ? `@${user.username}` : '';
   const initials = getInitials(user);
-  const showImage = !imageError;
+  const resolvedAvatar: ImageSourcePropType =
+    avatarUri && !imageError ? { uri: avatarUri } : DEFAULT_PROFILE_AVATAR;
 
   const savedText = `${savedCount} saved`;
   const journalText =
@@ -54,9 +57,9 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
     >
       <View style={styles.row} testID="profile-header-card">
         <View style={styles.avatar}>
-          {showImage ? (
+          {!imageError || avatarUri ? (
             <Image
-              source={DEFAULT_PROFILE_AVATAR}
+              source={resolvedAvatar}
               style={styles.avatarImage}
               resizeMode="cover"
               onError={() => setImageError(true)}

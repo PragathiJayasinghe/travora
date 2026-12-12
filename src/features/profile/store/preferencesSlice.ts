@@ -9,6 +9,10 @@ import {
   saveUserPreferences,
 } from '@/storage/preferencesStorage';
 import {
+  deleteManagedProfileAvatar,
+  persistProfileAvatar,
+} from '../services/profilePhotoStorage';
+import {
   cancelJournalReminder,
   enableJournalReminder,
 } from '../services/reminderNotifications';
@@ -39,6 +43,7 @@ type StateWithPreferences = { preferences: PreferencesState };
 function extractPreferences(state: PreferencesState): UserPreferences {
   return {
     homeRegion: state.homeRegion,
+    profileAvatarUri: state.profileAvatarUri,
     offlineCountriesEnabled: state.offlineCountriesEnabled,
     offlineCountriesCount: state.offlineCountriesCount,
     journalRemindersEnabled: state.journalRemindersEnabled,
@@ -60,6 +65,35 @@ export const updateHomeRegion = createAsyncThunk<
   dispatch(setHomeRegion(region));
   await saveUserPreferences(extractPreferences(getState().preferences));
 });
+
+export const updateProfileAvatar = createAsyncThunk<
+  string | null,
+  string | null,
+  { state: StateWithPreferences; rejectValue: string }
+>(
+  'preferences/updateProfileAvatar',
+  async (sourceUri, { dispatch, getState, rejectWithValue }) => {
+    try {
+      const previousUri = getState().preferences.profileAvatarUri;
+      const persistedUri = sourceUri
+        ? await persistProfileAvatar(sourceUri)
+        : null;
+
+      dispatch(setProfileAvatarUri(persistedUri));
+      await saveUserPreferences(extractPreferences(getState().preferences));
+
+      if (previousUri && previousUri !== persistedUri) {
+        await deleteManagedProfileAvatar(previousUri);
+      }
+
+      return persistedUri;
+    } catch {
+      return rejectWithValue(
+        'Could not save your profile photo. Please try again.',
+      );
+    }
+  },
+);
 
 export const updateDistanceUnit = createAsyncThunk<
   void,
@@ -143,6 +177,9 @@ const preferencesSlice = createSlice({
     setHomeRegion: (state, action: PayloadAction<RegionName | null>) => {
       state.homeRegion = action.payload;
     },
+    setProfileAvatarUri: (state, action: PayloadAction<string | null>) => {
+      state.profileAvatarUri = action.payload;
+    },
     setDistanceUnit: (state, action: PayloadAction<DistanceUnit>) => {
       state.distanceUnit = action.payload;
     },
@@ -168,6 +205,7 @@ const preferencesSlice = createSlice({
     builder
       .addCase(hydratePreferences.fulfilled, (state, action) => {
         state.homeRegion = action.payload.homeRegion;
+        state.profileAvatarUri = action.payload.profileAvatarUri;
         state.offlineCountriesEnabled = action.payload.offlineCountriesEnabled;
         state.offlineCountriesCount = action.payload.offlineCountriesCount;
         state.journalRemindersEnabled = action.payload.journalRemindersEnabled;
@@ -207,6 +245,7 @@ const preferencesSlice = createSlice({
 
 export const {
   setHomeRegion,
+  setProfileAvatarUri,
   setDistanceUnit,
   setOfflineState,
   setRemindersState,
@@ -217,6 +256,9 @@ export const preferencesReducer = preferencesSlice.reducer;
 
 export const selectPreferences = (state: StateWithPreferences) =>
   state.preferences;
+
+export const selectProfileAvatarUri = (state: StateWithPreferences) =>
+  state.preferences.profileAvatarUri;
 
 export const selectIsUsingOfflineCache = (state: StateWithPreferences) =>
   state.preferences.isUsingOfflineCache;

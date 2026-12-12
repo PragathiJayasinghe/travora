@@ -21,6 +21,7 @@ export type RootStackParamList = {
   MainTabs: NavigatorScreenParams<MainTabParamList> | undefined;
   CountryDetails: { cca3: string };
   AllJournals: undefined;
+  EditProfile: undefined;
   TravelJournal: {
     cca3: string;
     editEntryId?: string;

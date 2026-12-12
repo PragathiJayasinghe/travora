@@ -175,6 +175,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
     [dispatch],
   );
 
+  const handleOpenEditProfile = useCallback(() => {
+    navigation.getParent()?.navigate('EditProfile');
+  }, [navigation]);
+
   const handleOpenAllJournals = useCallback(() => {
     navigation.getParent()?.navigate('AllJournals');
   }, [navigation]);
@@ -221,9 +225,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
 
       <ProfileHeaderCard
         user={user}
+        avatarUri={preferences.profileAvatarUri}
         savedCount={favoriteIds.length}
         journalCount={totalJournalNotes}
-        onPress={() => setShowRegionSheet(true)}
+        onPress={handleOpenEditProfile}
       />
 
       {feedbackBanner ? (

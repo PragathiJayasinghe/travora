@@ -15,6 +15,7 @@ import { hydrateFavorites } from '@/features/countries/store/favoritesSlice';
 import { hydrateJournal } from '@/features/journal/store/journalSlice';
 import { AllJournalsScreen } from '@/features/journal/screens/AllJournalsScreen';
 import { TravelJournalScreen } from '@/features/journal/screens/TravelJournalScreen';
+import { EditProfileScreen } from '@/features/profile/screens/EditProfileScreen';
 import { hydratePreferences } from '@/features/profile/store/preferencesSlice';
 import { OnboardingScreen } from '@/features/onboarding';
 import {
@@ -144,6 +145,7 @@ export const RootNavigator: React.FC = () => {
             component={CountryDetailsScreen}
           />
           <Stack.Screen name="AllJournals" component={AllJournalsScreen} />
+          <Stack.Screen name="EditProfile" component={EditProfileScreen} />
           <Stack.Screen
             name="TravelJournal"
             component={TravelJournalScreen}
