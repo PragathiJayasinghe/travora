@@ -1,7 +1,7 @@
 /**
- * Travora Design System — Color Tokens
+ * Travora Design System — Color Tokens (Light & Dark palettes)
  *
- * Core palette:
+ * Core light palette:
  * - Primary:        Ocean Blue  #2563EB
  * - Secondary:      Sky Blue    #60A5FA
  * - Background:     Off White   #F8FAFC
@@ -12,7 +12,7 @@
  * - Accent:         Soft Teal   #14B8A6
  */
 
-export const colors = {
+export const lightColors = {
   // Core brand palette
   primary: '#2563EB',
   primaryPressed: '#1D4ED8',
@@ -65,4 +65,61 @@ export const colors = {
   transparent: 'transparent',
 } as const;
 
-export type ColorToken = keyof typeof colors;
+export type ColorToken = keyof typeof lightColors;
+export type ColorPalette = Record<ColorToken, string>;
+
+export const darkColors: ColorPalette = {
+  // Core brand palette
+  primary: '#3B82F6',
+  primaryPressed: '#2563EB',
+  primarySoft: '#1E3A5F',
+
+  secondary: '#60A5FA',
+  secondaryPressed: '#3B82F6',
+  secondarySoft: '#172554',
+
+  accent: '#2DD4BF',
+  accentSoft: '#134E4A',
+
+  // Surfaces & backgrounds
+  background: '#0F172A',
+  surface: '#1E293B',
+  surfaceSubtle: '#334155',
+
+  // Typography
+  textPrimary: '#F8FAFC',
+  textSecondary: '#94A3B8',
+  textMuted: '#64748B',
+  textOnPrimary: '#FFFFFF',
+  textOnDark: '#FFFFFF',
+
+  // Borders & dividers
+  border: '#334155',
+  borderFocused: '#60A5FA',
+  divider: '#334155',
+
+  // Semantic feedback states
+  error: '#F87171',
+  errorSoft: '#3B1A1E',
+  errorBorder: '#7F1D1D',
+
+  warning: '#FBBF24',
+  warningSoft: '#3B2F13',
+  warningBorder: '#78350F',
+
+  success: '#2DD4BF',
+  successSoft: '#134E4A',
+
+  // Interactive & overlays
+  disabledBackground: '#334155',
+  disabledText: '#64748B',
+  overlay: 'rgba(2, 6, 23, 0.65)',
+  overlayLight: 'rgba(2, 6, 23, 0.35)',
+  favoriteActive: '#F87171',
+  whiteAlpha85: 'rgba(30, 41, 59, 0.88)',
+  whiteAlpha92: 'rgba(30, 41, 59, 0.94)',
+  transparent: 'transparent',
+};
+
+/** Default light palette export (backward-compatible for static styles). */
+export const colors: ColorPalette = lightColors;

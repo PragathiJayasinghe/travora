@@ -4,9 +4,9 @@ import { Feather } from '@expo/vector-icons';
 import {
   AppHeader,
   AppText,
-  CaptionText,
   EmptyState,
   ErrorState,
+  IconButton,
   LoadingIndicator,
   ScreenContainer,
   SectionHeader,
@@ -14,6 +14,12 @@ import {
 import { useGetCountryByCodeQuery } from '@/features/countries/api/countriesApi';
 import { selectIsFavorite } from '@/features/countries/store/favoritesSlice';
 import type { RootStackScreenProps } from '@/navigation/types';
+import {
+  clearJournalDraft,
+  JournalDraft,
+  loadJournalDraft,
+  saveJournalDraft,
+} from '@/storage/journalDraftStorage';
 import { JournalEntry } from '@/storage/journalStorage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { colors, layout, radius, spacing } from '@/theme';
@@ -38,7 +44,7 @@ export const TravelJournalScreen: React.FC<TravelJournalScreenProps> = ({
   route,
   navigation,
 }) => {
-  const { cca3, editEntryId } = route.params;
+  const { cca3, editEntryId, recoveredPhotoUri, openComposer } = route.params;
   const dispatch = useAppDispatch();
 
   const isFavorite = useAppSelector((state) => selectIsFavorite(state, cca3));
@@ -49,6 +55,14 @@ export const TravelJournalScreen: React.FC<TravelJournalScreenProps> = ({
   const journalError = useAppSelector(selectJournalError);
 
   const [editingEntry, setEditingEntry] = useState<JournalEntry | null>(null);
+  const [isComposerOpen, setIsComposerOpen] = useState(
+    Boolean(editEntryId || recoveredPhotoUri || openComposer),
+  );
+  const [recoveredDraft, setRecoveredDraft] = useState<{
+    note: string;
+    location: string;
+    photoUri: string;
+  } | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   // Pre-populate the editor when navigated from Country Details in edit mode.
@@ -59,8 +73,39 @@ export const TravelJournalScreen: React.FC<TravelJournalScreenProps> = ({
     const match = entries.find((item) => item.id === editEntryId);
     if (match) {
       setEditingEntry(match);
+      setIsComposerOpen(true);
     }
   }, [editEntryId, entries]);
+
+  // Restore draft + photo if Android restarted Expo Go during image picking.
+  useEffect(() => {
+    if (!recoveredPhotoUri) {
+      return;
+    }
+    setIsComposerOpen(true);
+    loadJournalDraft().then((draft) => {
+      setRecoveredDraft({
+        note: draft?.cca3 === cca3 ? draft.note : '',
+        location: draft?.cca3 === cca3 ? draft.location : '',
+        photoUri: recoveredPhotoUri,
+      });
+      clearJournalDraft();
+    });
+  }, [cca3, recoveredPhotoUri]);
+
+  const handleBeforePickPhoto = useCallback(
+    async (
+      draft: Pick<JournalDraft, 'note' | 'location' | 'editingEntryId'>,
+    ) => {
+      await saveJournalDraft({
+        cca3,
+        note: draft.note,
+        location: draft.location,
+        editingEntryId: draft.editingEntryId,
+      });
+    },
+    [cca3],
+  );
 
   const {
     data: country,
@@ -70,7 +115,11 @@ export const TravelJournalScreen: React.FC<TravelJournalScreenProps> = ({
   } = useGetCountryByCodeQuery(cca3);
 
   const handleBack = useCallback(() => {
-    navigation.goBack();
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      navigation.replace('MainTabs');
+    }
   }, [navigation]);
 
   const handleSubmitEntry = useCallback(
@@ -91,6 +140,9 @@ export const TravelJournalScreen: React.FC<TravelJournalScreenProps> = ({
 
       if (saveJournalEntryAndPersist.fulfilled.match(result)) {
         setEditingEntry(null);
+        setIsComposerOpen(false);
+        setRecoveredDraft(null);
+        clearJournalDraft();
         setSuccessMessage(
           isUpdate
             ? 'Travel memory updated.'
@@ -103,13 +155,22 @@ export const TravelJournalScreen: React.FC<TravelJournalScreenProps> = ({
     [cca3, dispatch],
   );
 
+  const handleOpenNewNote = useCallback(() => {
+    setSuccessMessage(null);
+    setEditingEntry(null);
+    setIsComposerOpen(true);
+  }, []);
+
   const handleEditEntry = useCallback((entry: JournalEntry) => {
     setSuccessMessage(null);
     setEditingEntry(entry);
+    setIsComposerOpen(true);
   }, []);
 
   const handleCancelEdit = useCallback(() => {
     setEditingEntry(null);
+    setIsComposerOpen(false);
+    setRecoveredDraft(null);
   }, []);
 
   const handleDeleteEntry = useCallback(
@@ -190,11 +251,14 @@ export const TravelJournalScreen: React.FC<TravelJournalScreenProps> = ({
         onBackPress={handleBack}
         bordered
         rightAccessory={
-          <View style={styles.countPill}>
-            <CaptionText color="primary" testID="journal-entry-count">
-              {formatEntryCount(entries.length)}
-            </CaptionText>
-          </View>
+          <IconButton
+            icon="plus"
+            variant="filled"
+            size="sm"
+            onPress={handleOpenNewNote}
+            accessibilityLabel="Create new travel note"
+            testID="journal-add-new-button"
+          />
         }
       />
 
@@ -255,12 +319,16 @@ export const TravelJournalScreen: React.FC<TravelJournalScreenProps> = ({
           </View>
         ) : null}
 
-        <JournalEditor
-          editingEntry={editingEntry}
-          isSaving={isSaving}
-          onSubmit={handleSubmitEntry}
-          onCancelEdit={handleCancelEdit}
-        />
+        {isComposerOpen || editingEntry ? (
+          <JournalEditor
+            editingEntry={editingEntry}
+            recoveredDraft={recoveredDraft}
+            isSaving={isSaving}
+            onBeforePickPhoto={handleBeforePickPhoto}
+            onSubmit={handleSubmitEntry}
+            onCancelEdit={handleCancelEdit}
+          />
+        ) : null}
 
         <View style={styles.memoriesSection}>
           <SectionHeader
@@ -271,11 +339,15 @@ export const TravelJournalScreen: React.FC<TravelJournalScreenProps> = ({
           />
 
           {entries.length === 0 ? (
-            <EmptyState
-              icon="book-open"
-              title="No memories yet"
-              description="Start documenting your experiences and create your first travel memory."
-            />
+            !isComposerOpen ? (
+              <EmptyState
+                icon="book-open"
+                title="No memories yet"
+                description="Start documenting your experiences and create your first travel memory."
+                actionLabel="Create your first memory"
+                onActionPress={handleOpenNewNote}
+              />
+            ) : null
           ) : (
             <View style={styles.entriesList}>
               {entries.map((entry) => (
@@ -301,12 +373,6 @@ const styles = StyleSheet.create({
   centeredState: {
     flex: 1,
     justifyContent: 'center',
-  },
-  countPill: {
-    backgroundColor: colors.primarySoft,
-    borderRadius: radius.full,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
   },
   body: {
     paddingHorizontal: layout.screenPaddingHorizontal,

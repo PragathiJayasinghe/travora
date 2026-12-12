@@ -9,6 +9,7 @@ import {
   PrimaryButton,
   TextButton,
 } from '@/components';
+import { JournalDraft } from '@/storage/journalDraftStorage';
 import { JournalEntry } from '@/storage/journalStorage';
 import { spacing } from '@/theme';
 import { formatJournalDate } from '../utils/journalFormatters';
@@ -23,7 +24,9 @@ export interface JournalEditorSubmitValues {
 
 export interface JournalEditorProps {
   editingEntry: JournalEntry | null;
+  recoveredDraft?: { note: string; location: string; photoUri: string } | null;
   isSaving: boolean;
+  onBeforePickPhoto?: (draft: Pick<JournalDraft, 'note' | 'location' | 'editingEntryId'>) => Promise<void>;
   onSubmit: (values: JournalEditorSubmitValues) => Promise<boolean>;
   onCancelEdit: () => void;
 }
@@ -32,7 +35,9 @@ const MAX_NOTE_LENGTH = 500;
 
 export const JournalEditor: React.FC<JournalEditorProps> = ({
   editingEntry,
+  recoveredDraft,
   isSaving,
+  onBeforePickPhoto,
   onSubmit,
   onCancelEdit,
 }) => {
@@ -47,13 +52,26 @@ export const JournalEditor: React.FC<JournalEditorProps> = ({
       setLocation(editingEntry.location ?? '');
       setPhotoUri(editingEntry.photoUri ?? null);
       setNoteError(undefined);
-    } else {
+    } else if (!recoveredDraft) {
       setNote('');
       setLocation('');
       setPhotoUri(null);
       setNoteError(undefined);
     }
-  }, [editingEntry]);
+  }, [editingEntry, recoveredDraft]);
+
+  useEffect(() => {
+    if (recoveredDraft) {
+      if (recoveredDraft.note) {
+        setNote(recoveredDraft.note);
+      }
+      if (recoveredDraft.location) {
+        setLocation(recoveredDraft.location);
+      }
+      setPhotoUri(recoveredDraft.photoUri);
+      setNoteError(undefined);
+    }
+  }, [recoveredDraft]);
 
   const isEditing = Boolean(editingEntry);
   const isNoteValid = note.trim().length > 0;
@@ -99,15 +117,13 @@ export const JournalEditor: React.FC<JournalEditorProps> = ({
           </CaptionText>
         </View>
 
-        {isEditing ? (
-          <TextButton
-            label="Cancel"
-            size="sm"
-            onPress={onCancelEdit}
-            disabled={isSaving}
-            testID="journal-cancel-edit-button"
-          />
-        ) : null}
+        <TextButton
+          label="Cancel"
+          size="sm"
+          onPress={onCancelEdit}
+          disabled={isSaving}
+          testID="journal-cancel-edit-button"
+        />
       </View>
 
       <View style={styles.fields}>
@@ -141,6 +157,13 @@ export const JournalEditor: React.FC<JournalEditorProps> = ({
         <JournalPhotoPicker
           photoUri={photoUri}
           disabled={isSaving}
+          onBeforePick={() =>
+            onBeforePickPhoto?.({
+              note,
+              location,
+              editingEntryId: editingEntry?.id,
+            })
+          }
           onChangePhoto={setPhotoUri}
         />
 

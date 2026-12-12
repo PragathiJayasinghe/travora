@@ -10,11 +10,13 @@ import {
   EmptyState,
   ErrorState,
   LoadingIndicator,
+  OfflineBanner,
   ScreenContainer,
   SearchInput,
   SectionHeader,
 } from '@/components';
 import { selectCurrentUser } from '@/features/auth';
+import { selectIsUsingOfflineCache } from '@/features/profile/store/preferencesSlice';
 import type { MainTabScreenProps } from '@/navigation/types';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { colors, spacing } from '@/theme';
@@ -42,6 +44,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectCurrentUser);
   const favoriteIds = useAppSelector(selectFavoriteIds);
+  const isUsingOfflineCache = useAppSelector(selectIsUsingOfflineCache);
 
   const {
     data: countries = [],
@@ -123,6 +126,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
       testID="home-screen"
     >
       <ExploreHeader user={user} onProfilePress={handleOpenProfile} />
+
+      <OfflineBanner
+        visible={isUsingOfflineCache}
+        message="You're offline. Showing cached country info."
+        onRetry={handleRefresh}
+        style={styles.offlineBanner}
+      />
 
       <Pressable
         onPress={handleOpenSearch}
@@ -213,6 +223,9 @@ const styles = StyleSheet.create({
   content: {
     paddingTop: spacing.md,
     paddingBottom: spacing['2xl'],
+  },
+  offlineBanner: {
+    marginBottom: spacing.md,
   },
   searchTrigger: {
     marginBottom: spacing.xs,

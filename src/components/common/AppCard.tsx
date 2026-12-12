@@ -7,13 +7,13 @@ import {
   ViewStyle,
 } from 'react-native';
 import {
-  colors,
   radius,
   RadiusToken,
   ShadowPreset,
   shadows,
   spacing,
   SpacingToken,
+  useAppTheme,
 } from '@/theme';
 
 export interface AppCardProps {
@@ -37,10 +37,13 @@ export const AppCard: React.FC<AppCardProps> = ({
   accessibilityLabel,
   style,
 }) => {
+  const { colors } = useAppTheme();
   const cardStyle: StyleProp<ViewStyle> = [
     styles.base,
     shadows[shadow],
     {
+      backgroundColor: colors.surface,
+      borderColor: colors.border,
       borderRadius: radius[borderRadiusSize],
       padding: padding === 'none' ? 0 : spacing[padding],
       borderWidth: bordered ? 1 : 0,
@@ -69,8 +72,6 @@ export const AppCard: React.FC<AppCardProps> = ({
 
 const styles = StyleSheet.create({
   base: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
     overflow: 'hidden',
   },
   pressed: {

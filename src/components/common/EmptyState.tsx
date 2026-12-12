@@ -1,7 +1,7 @@
 import React, { ComponentProps } from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { colors, radius, spacing } from '@/theme';
+import { radius, spacing, useAppTheme } from '@/theme';
 import { AppText, BodyText } from './AppText';
 import { PrimaryButton } from './AppButton';
 
@@ -24,9 +24,12 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   onActionPress,
   style,
 }) => {
+  const { colors } = useAppTheme();
   return (
     <View style={[styles.container, style]}>
-      <View style={styles.iconCircle}>
+      <View
+        style={[styles.iconCircle, { backgroundColor: colors.primarySoft }]}
+      >
         <Feather name={icon} size={28} color={colors.primary} />
       </View>
 
@@ -63,7 +66,6 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: radius.full,
-    backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.lg,
@@ -76,5 +78,6 @@ const styles = StyleSheet.create({
   },
   button: {
     marginTop: spacing.xl,
+    alignSelf: 'center',
   },
 });

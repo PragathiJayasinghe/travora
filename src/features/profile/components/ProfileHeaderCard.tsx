@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, ImageSourcePropType, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { AppCard, AppText, CaptionText } from '@/components';
 import { AuthUser } from '@/features/auth';
-import { colors, radius, spacing } from '@/theme';
+import { radius, spacing, useAppTheme } from '@/theme';
+
+const DEFAULT_PROFILE_AVATAR: ImageSourcePropType = require('../../../../assets/images/profile-avatar.jpg');
 
 export interface ProfileHeaderCardProps {
   user: AuthUser | null;
+  avatarUri?: string | null;
   savedCount: number;
   journalCount: number;
   onPress?: () => void;
@@ -24,10 +27,12 @@ function getInitials(user: AuthUser | null): string {
 
 export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
   user,
+  avatarUri,
   savedCount,
   journalCount,
   onPress,
 }) => {
+  const { colors } = useAppTheme();
   const [imageError, setImageError] = useState(false);
 
   const fullName = user
@@ -35,7 +40,8 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
     : 'Traveller';
   const usernameLabel = user?.username ? `@${user.username}` : '';
   const initials = getInitials(user);
-  const showImage = Boolean(user?.image) && !imageError;
+  const resolvedAvatar: ImageSourcePropType =
+    avatarUri && !imageError ? { uri: avatarUri } : DEFAULT_PROFILE_AVATAR;
 
   const savedText = `${savedCount} saved`;
   const journalText =
@@ -51,10 +57,18 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
       style={styles.card}
     >
       <View style={styles.row} testID="profile-header-card">
-        <View style={styles.avatar}>
-          {showImage && user?.image ? (
+        <View
+          style={[
+            styles.avatar,
+            {
+              backgroundColor: colors.primarySoft,
+              borderColor: colors.border,
+            },
+          ]}
+        >
+          {!imageError || avatarUri ? (
             <Image
-              source={{ uri: user.image }}
+              source={resolvedAvatar}
               style={styles.avatarImage}
               resizeMode="cover"
               onError={() => setImageError(true)}
@@ -77,7 +91,9 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
             </CaptionText>
           ) : null}
 
-          <View style={styles.statsPill}>
+          <View
+            style={[styles.statsPill, { backgroundColor: colors.primarySoft }]}
+          >
             <CaptionText color="primary" testID="profile-stats-summary">
               {savedText} · {journalText}
             </CaptionText>
@@ -108,9 +124,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: radius.full,
-    backgroundColor: colors.primarySoft,
     borderWidth: 1.5,
-    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -129,7 +143,6 @@ const styles = StyleSheet.create({
   },
   statsPill: {
     alignSelf: 'flex-start',
-    backgroundColor: colors.primarySoft,
     borderRadius: radius.full,
     paddingHorizontal: spacing.sm + 2,
     paddingVertical: spacing.xs,

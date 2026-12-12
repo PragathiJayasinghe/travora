@@ -37,7 +37,7 @@ interface ApiErrorBody {
 }
 
 interface RequestOptions {
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'PUT';
   body?: unknown;
   token?: string;
 }
@@ -303,6 +303,37 @@ export async function registerUserAccount({
   throw new AuthApiError(
     'UNKNOWN',
     result.data?.message ?? 'Unable to create your account. Please try again.',
+  );
+}
+
+/**
+ * Simulates updating a user's password via `PUT https://dummyjson.com/users/{id}`.
+ * DummyJSON returns a simulated success response without permanently mutating
+ * built-in demo accounts.
+ */
+export async function updateUserPassword(
+  userId: number,
+  newPassword: string,
+): Promise<void> {
+  const result = await request<ApiErrorBody>(`/users/${userId}`, {
+    method: 'PUT',
+    body: { password: newPassword },
+  });
+
+  if (result.ok) {
+    return;
+  }
+
+  if (result.status >= 500) {
+    throw new AuthApiError(
+      'SERVER_ERROR',
+      'Unable to update your password right now. Please try again shortly.',
+    );
+  }
+
+  throw new AuthApiError(
+    'UNKNOWN',
+    result.data?.message ?? 'Unable to update your password. Please try again.',
   );
 }
 

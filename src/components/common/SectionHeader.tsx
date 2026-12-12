@@ -36,6 +36,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
           onPress={onActionPress}
           size="sm"
           trailingIcon="chevron-right"
+          style={styles.actionButton}
         />
       ) : null}
     </View>
@@ -55,5 +56,8 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     marginTop: spacing.xs,
+  },
+  actionButton: {
+    marginRight: -spacing.sm,
   },
 });

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { AppText } from '@/components';
-import { colors, radius, spacing } from '@/theme';
+import { fontFamilies, radius, spacing, useAppTheme } from '@/theme';
 import { RegionFilterOption } from '../utils/countryFilters';
 
 export interface RegionFilterChipProps {
@@ -11,30 +11,36 @@ export interface RegionFilterChipProps {
 }
 
 export const RegionFilterChip: React.FC<RegionFilterChipProps> = React.memo(
-  ({ label, selected, onPress }) => (
-    <Pressable
-      onPress={() => onPress(label)}
-      accessibilityRole="tab"
-      accessibilityLabel={`Filter by ${label}`}
-      accessibilityState={{ selected }}
-      testID={`region-chip-${label}`}
-      hitSlop={4}
-      style={({ pressed }) => [
-        styles.chip,
-        selected ? styles.chipSelected : styles.chipDefault,
-        pressed ? styles.pressed : undefined,
-      ]}
-    >
-      <AppText
-        variant="bodySmall"
-        color={selected ? 'textOnPrimary' : 'textPrimary'}
-        style={selected ? styles.selectedLabel : undefined}
-        numberOfLines={1}
+  ({ label, selected, onPress }) => {
+    const { colors } = useAppTheme();
+    return (
+      <Pressable
+        onPress={() => onPress(label)}
+        accessibilityRole="tab"
+        accessibilityLabel={`Filter by ${label}`}
+        accessibilityState={{ selected }}
+        testID={`region-chip-${label}`}
+        hitSlop={4}
+        style={({ pressed }) => [
+          styles.chip,
+          {
+            backgroundColor: selected ? colors.primary : colors.surface,
+            borderColor: selected ? colors.primary : colors.border,
+          },
+          pressed ? styles.pressed : undefined,
+        ]}
       >
-        {label}
-      </AppText>
-    </Pressable>
-  ),
+        <AppText
+          variant="bodySmall"
+          color={selected ? 'textOnPrimary' : 'textPrimary'}
+          style={selected ? styles.selectedLabel : undefined}
+          numberOfLines={1}
+        >
+          {label}
+        </AppText>
+      </Pressable>
+    );
+  },
 );
 
 const styles = StyleSheet.create({
@@ -47,16 +53,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
   },
-  chipDefault: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-  },
-  chipSelected: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
   selectedLabel: {
-    fontWeight: '600',
+    fontFamily: fontFamilies.semibold,
   },
   pressed: {
     opacity: 0.85,

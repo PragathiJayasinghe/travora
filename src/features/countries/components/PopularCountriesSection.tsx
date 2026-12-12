@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { SectionHeader } from '@/components';
 import { spacing } from '@/theme';
 import { Country } from '../types/country.types';
+import { CURATED_COUNTRY_IMAGES } from '../utils/countryFilters';
 import { ExploreCountryCard } from './ExploreCountryCard';
 
 export interface PopularCountriesSectionProps {
@@ -43,6 +44,7 @@ export const PopularCountriesSection: React.FC<
               <ExploreCountryCard
                 key={country.cca3}
                 country={country}
+                destinationImage={CURATED_COUNTRY_IMAGES[country.cca3]}
                 isFavorite={favoriteIds.includes(country.cca3)}
                 onToggleFavorite={onToggleFavorite}
                 onPress={onSelectCountry}

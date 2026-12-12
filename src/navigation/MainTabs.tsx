@@ -6,7 +6,7 @@ import { FavouritesScreen } from '@/features/favourites/screens/FavouritesScreen
 import { HomeScreen } from '@/features/countries/screens/HomeScreen';
 import { ProfileScreen } from '@/features/profile/screens/ProfileScreen';
 import { SearchScreen } from '@/features/countries/screens/SearchScreen';
-import { colors, fontFamilies, spacing } from '@/theme';
+import { fontFamilies, spacing, useAppTheme } from '@/theme';
 import type { MainTabParamList } from './types';
 
 type FeatherIconName = ComponentProps<typeof Feather>['name'];
@@ -28,6 +28,7 @@ const renderTabIcon =
 
 export const MainTabs: React.FC = () => {
   const insets = useSafeAreaInsets();
+  const { colors } = useAppTheme();
   const bottomPadding = Math.max(insets.bottom, spacing.sm);
 
   return (

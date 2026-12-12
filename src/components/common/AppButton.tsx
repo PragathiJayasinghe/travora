@@ -9,7 +9,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { colors, layout, radius, spacing } from '@/theme';
+import { layout, radius, spacing, useAppTheme } from '@/theme';
 import { AppText } from './AppText';
 
 type FeatherIconName = ComponentProps<typeof Feather>['name'];
@@ -72,6 +72,7 @@ export const AppButton: React.FC<AppButtonProps> = ({
   accessibilityLabel,
   ...rest
 }) => {
+  const { colors } = useAppTheme();
   const isDisabled = disabled || loading;
   const sizeSpec = SIZE_CONFIG[size];
 

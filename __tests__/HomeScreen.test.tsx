@@ -3,7 +3,8 @@ import ReactTestRenderer from 'react-test-renderer';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import App from '../App';
-import { createAppStore } from '@/store';
+import { countriesApi } from '@/features/countries/api/countriesApi';
+import { AppStore, createAppStore } from '@/store';
 import {
   byTestId,
   EMILY_LOGIN_RESPONSE,
@@ -19,6 +20,7 @@ const mockedSecureStore = SecureStore as jest.Mocked<typeof SecureStore>;
 const fetchMock = jest.fn();
 
 let tree: ReactTestRenderer.ReactTestRenderer | undefined;
+let activeStore: AppStore | undefined;
 
 async function renderAuthenticatedApp(countriesResponse?: () => Promise<Response>) {
   mockedAsyncStorage.getItem.mockResolvedValue('true');
@@ -45,6 +47,7 @@ async function renderAuthenticatedApp(countriesResponse?: () => Promise<Response
   });
 
   const store = createAppStore();
+  activeStore = store;
   await ReactTestRenderer.act(async () => {
     tree = ReactTestRenderer.create(<App store={store} />);
   });
@@ -63,6 +66,11 @@ afterEach(async () => {
     await ReactTestRenderer.act(async () => tree?.unmount());
     tree = undefined;
   }
+  if (activeStore) {
+    activeStore.dispatch(countriesApi.util.resetApiState());
+    activeStore = undefined;
+  }
+  await flush(1);
 });
 
 describe('Home / Explore Screen', () => {

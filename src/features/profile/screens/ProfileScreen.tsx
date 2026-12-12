@@ -17,6 +17,7 @@ import {
   RegionName,
 } from '@/features/countries/types/country.types';
 import { selectJournalEntriesByCountry } from '@/features/journal/store/journalSlice';
+import type { MainTabScreenProps } from '@/navigation/types';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { colors, radius, spacing } from '@/theme';
 import { LogoutButton } from '../components/LogoutButton';
@@ -29,6 +30,7 @@ import {
   enableOfflineCountryData,
   selectPreferences,
   setJournalRemindersPreference,
+  updateDarkMode,
   updateDistanceUnit,
   updateHomeRegion,
 } from '../store/preferencesSlice';
@@ -54,7 +56,9 @@ const HOME_REGION_OPTIONS: readonly SheetOption<HomeRegionOption>[] = [
   ...EXPLORE_REGIONS.map((region) => ({ value: region, label: region })),
 ];
 
-export const ProfileScreen: React.FC = () => {
+type ProfileScreenProps = MainTabScreenProps<'Profile'>;
+
+export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectCurrentUser);
   const favoriteIds = useAppSelector(selectFavoriteIds);
@@ -165,12 +169,27 @@ export const ProfileScreen: React.FC = () => {
     [dispatch],
   );
 
+  const handleToggleDarkMode = useCallback(
+    (enabled: boolean) => {
+      dispatch(updateDarkMode(enabled));
+    },
+    [dispatch],
+  );
+
   const handleSelectHomeRegion = useCallback(
     (option: HomeRegionOption) => {
       dispatch(updateHomeRegion(option === 'none' ? null : option));
     },
     [dispatch],
   );
+
+  const handleOpenEditProfile = useCallback(() => {
+    navigation.getParent()?.navigate('EditProfile');
+  }, [navigation]);
+
+  const handleOpenAllJournals = useCallback(() => {
+    navigation.getParent()?.navigate('AllJournals');
+  }, [navigation]);
 
   const handleLogoutPress = useCallback(() => {
     Alert.alert(
@@ -214,9 +233,10 @@ export const ProfileScreen: React.FC = () => {
 
       <ProfileHeaderCard
         user={user}
+        avatarUri={preferences.profileAvatarUri}
         savedCount={favoriteIds.length}
         journalCount={totalJournalNotes}
-        onPress={() => setShowRegionSheet(true)}
+        onPress={handleOpenEditProfile}
       />
 
       {feedbackBanner ? (
@@ -285,6 +305,19 @@ export const ProfileScreen: React.FC = () => {
             onPress={() => setShowRegionSheet(true)}
             testID="profile-home-region-row"
           />
+          <Divider />
+          <SettingsRow
+            icon="book-open"
+            title="My Travel Journals"
+            description="Browse all your saved travel notes and photos."
+            valueLabel={
+              totalJournalNotes === 1
+                ? '1 note'
+                : `${totalJournalNotes} notes`
+            }
+            onPress={handleOpenAllJournals}
+            testID="profile-all-journals-row"
+          />
         </AppCard>
       </View>
 
@@ -292,6 +325,15 @@ export const ProfileScreen: React.FC = () => {
       <View style={styles.section}>
         <SectionHeader title="Application Settings" />
         <AppCard padding="lg" borderRadiusSize="xl" shadow="sm">
+          <SettingsToggle
+            icon="moon"
+            title="Dark mode"
+            description="Switch between light and dark appearance."
+            value={preferences.darkMode}
+            onValueChange={handleToggleDarkMode}
+            testID="settings-dark-mode-toggle"
+          />
+          <Divider />
           <SettingsToggle
             icon="download-cloud"
             title="Offline country data"

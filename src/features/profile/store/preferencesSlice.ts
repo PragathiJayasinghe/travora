@@ -9,6 +9,10 @@ import {
   saveUserPreferences,
 } from '@/storage/preferencesStorage';
 import {
+  deleteManagedProfileAvatar,
+  persistProfileAvatar,
+} from '../services/profilePhotoStorage';
+import {
   cancelJournalReminder,
   enableJournalReminder,
 } from '../services/reminderNotifications';
@@ -22,6 +26,8 @@ export interface PreferencesState extends UserPreferences {
   hydrated: boolean;
   isUpdatingOffline: boolean;
   isUpdatingReminders: boolean;
+  /** True when country screens are currently displaying cached offline data. */
+  isUsingOfflineCache: boolean;
 }
 
 export const initialPreferencesState: PreferencesState = {
@@ -29,6 +35,7 @@ export const initialPreferencesState: PreferencesState = {
   hydrated: false,
   isUpdatingOffline: false,
   isUpdatingReminders: false,
+  isUsingOfflineCache: false,
 };
 
 type StateWithPreferences = { preferences: PreferencesState };
@@ -36,6 +43,8 @@ type StateWithPreferences = { preferences: PreferencesState };
 function extractPreferences(state: PreferencesState): UserPreferences {
   return {
     homeRegion: state.homeRegion,
+    profileAvatarUri: state.profileAvatarUri,
+    darkMode: state.darkMode,
     offlineCountriesEnabled: state.offlineCountriesEnabled,
     offlineCountriesCount: state.offlineCountriesCount,
     journalRemindersEnabled: state.journalRemindersEnabled,
@@ -55,6 +64,44 @@ export const updateHomeRegion = createAsyncThunk<
   { state: StateWithPreferences }
 >('preferences/updateHomeRegion', async (region, { dispatch, getState }) => {
   dispatch(setHomeRegion(region));
+  await saveUserPreferences(extractPreferences(getState().preferences));
+});
+
+export const updateProfileAvatar = createAsyncThunk<
+  string | null,
+  string | null,
+  { state: StateWithPreferences; rejectValue: string }
+>(
+  'preferences/updateProfileAvatar',
+  async (sourceUri, { dispatch, getState, rejectWithValue }) => {
+    try {
+      const previousUri = getState().preferences.profileAvatarUri;
+      const persistedUri = sourceUri
+        ? await persistProfileAvatar(sourceUri)
+        : null;
+
+      dispatch(setProfileAvatarUri(persistedUri));
+      await saveUserPreferences(extractPreferences(getState().preferences));
+
+      if (previousUri && previousUri !== persistedUri) {
+        await deleteManagedProfileAvatar(previousUri);
+      }
+
+      return persistedUri;
+    } catch {
+      return rejectWithValue(
+        'Could not save your profile photo. Please try again.',
+      );
+    }
+  },
+);
+
+export const updateDarkMode = createAsyncThunk<
+  void,
+  boolean,
+  { state: StateWithPreferences }
+>('preferences/updateDarkMode', async (enabled, { dispatch, getState }) => {
+  dispatch(setDarkMode(enabled));
   await saveUserPreferences(extractPreferences(getState().preferences));
 });
 
@@ -140,6 +187,12 @@ const preferencesSlice = createSlice({
     setHomeRegion: (state, action: PayloadAction<RegionName | null>) => {
       state.homeRegion = action.payload;
     },
+    setProfileAvatarUri: (state, action: PayloadAction<string | null>) => {
+      state.profileAvatarUri = action.payload;
+    },
+    setDarkMode: (state, action: PayloadAction<boolean>) => {
+      state.darkMode = action.payload;
+    },
     setDistanceUnit: (state, action: PayloadAction<DistanceUnit>) => {
       state.distanceUnit = action.payload;
     },
@@ -157,11 +210,16 @@ const preferencesSlice = createSlice({
       state.journalRemindersEnabled = action.payload.enabled;
       state.reminderNotificationId = action.payload.notificationId;
     },
+    setUsingOfflineCache: (state, action: PayloadAction<boolean>) => {
+      state.isUsingOfflineCache = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder
       .addCase(hydratePreferences.fulfilled, (state, action) => {
         state.homeRegion = action.payload.homeRegion;
+        state.profileAvatarUri = action.payload.profileAvatarUri;
+        state.darkMode = action.payload.darkMode;
         state.offlineCountriesEnabled = action.payload.offlineCountriesEnabled;
         state.offlineCountriesCount = action.payload.offlineCountriesCount;
         state.journalRemindersEnabled = action.payload.journalRemindersEnabled;
@@ -201,12 +259,24 @@ const preferencesSlice = createSlice({
 
 export const {
   setHomeRegion,
+  setProfileAvatarUri,
+  setDarkMode,
   setDistanceUnit,
   setOfflineState,
   setRemindersState,
+  setUsingOfflineCache,
 } = preferencesSlice.actions;
 
 export const preferencesReducer = preferencesSlice.reducer;
 
 export const selectPreferences = (state: StateWithPreferences) =>
   state.preferences;
+
+export const selectProfileAvatarUri = (state: StateWithPreferences) =>
+  state.preferences.profileAvatarUri;
+
+export const selectDarkMode = (state: StateWithPreferences) =>
+  state.preferences.darkMode;
+
+export const selectIsUsingOfflineCache = (state: StateWithPreferences) =>
+  state.preferences.isUsingOfflineCache;

@@ -4,6 +4,8 @@ export type DistanceUnit = 'metric' | 'imperial';
 
 export interface UserPreferences {
   homeRegion: RegionName | null;
+  profileAvatarUri: string | null;
+  darkMode: boolean;
   offlineCountriesEnabled: boolean;
   offlineCountriesCount: number;
   journalRemindersEnabled: boolean;
@@ -13,6 +15,8 @@ export interface UserPreferences {
 
 export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   homeRegion: null,
+  profileAvatarUri: null,
+  darkMode: false,
   offlineCountriesEnabled: false,
   offlineCountriesCount: 0,
   journalRemindersEnabled: false,

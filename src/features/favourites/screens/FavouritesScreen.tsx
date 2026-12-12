@@ -6,6 +6,7 @@ import {
   EmptyState,
   ErrorState,
   LoadingIndicator,
+  OfflineBanner,
   ScreenContainer,
   TextButton,
 } from '@/components';
@@ -15,6 +16,7 @@ import {
   toggleFavoriteAndPersist,
 } from '@/features/countries/store/favoritesSlice';
 import { selectJournalEntriesByCountry } from '@/features/journal/store/journalSlice';
+import { selectIsUsingOfflineCache } from '@/features/profile/store/preferencesSlice';
 import type { MainTabScreenProps } from '@/navigation/types';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { colors, layout, radius, spacing } from '@/theme';
@@ -39,6 +41,7 @@ export const FavouritesScreen: React.FC<FavouritesScreenProps> = ({
   const dispatch = useAppDispatch();
   const favoriteIds = useAppSelector(selectFavoriteIds);
   const journalEntries = useAppSelector(selectJournalEntriesByCountry);
+  const isUsingOfflineCache = useAppSelector(selectIsUsingOfflineCache);
 
   const [lastRemoved, setLastRemoved] = useState<RemovedFavourite | null>(null);
 
@@ -71,9 +74,12 @@ export const FavouritesScreen: React.FC<FavouritesScreenProps> = ({
 
   const handleOpenJournal = useCallback(
     (cca3: string) => {
-      navigation.getParent()?.navigate('TravelJournal', { cca3 });
+      const hasNotes = (journalEntries[cca3]?.length ?? 0) > 0;
+      navigation
+        .getParent()
+        ?.navigate('TravelJournal', { cca3, openComposer: !hasNotes });
     },
-    [navigation],
+    [journalEntries, navigation],
   );
 
   const handleRemoveFavorite = useCallback(
@@ -91,6 +97,10 @@ export const FavouritesScreen: React.FC<FavouritesScreenProps> = ({
     dispatch(toggleFavoriteAndPersist(lastRemoved.cca3));
     setLastRemoved(null);
   }, [dispatch, lastRemoved]);
+
+  const handleOpenAllJournals = useCallback(() => {
+    navigation.getParent()?.navigate('AllJournals');
+  }, [navigation]);
 
   const handleExploreDestinations = useCallback(() => {
     navigation.navigate('Explore');
@@ -113,8 +123,12 @@ export const FavouritesScreen: React.FC<FavouritesScreenProps> = ({
   );
 
   const savedCount = favouriteItems.length;
-  const savedCountLabel =
-    savedCount === 1 ? '1 saved country' : `${savedCount} saved countries`;
+  const savedSubtitle =
+    savedCount === 0
+      ? 'Your saved destinations and travel memories.'
+      : savedCount === 1
+        ? '1 saved country with travel notes'
+        : `${savedCount} saved countries with travel notes`;
 
   return (
     <ScreenContainer
@@ -123,22 +137,33 @@ export const FavouritesScreen: React.FC<FavouritesScreenProps> = ({
       testID="favourites-tab-screen"
     >
       <View style={styles.headerBlock}>
-        <View style={styles.headerTopRow}>
+        <View style={styles.headerRow}>
           <AppText variant="h1" color="textPrimary" accessibilityRole="header">
             Favourites
           </AppText>
-          {savedCount > 0 ? (
-            <View style={styles.countBadge}>
-              <CaptionText color="primary" testID="favourites-count">
-                {savedCountLabel}
-              </CaptionText>
-            </View>
-          ) : null}
+          <TextButton
+            label="All journals"
+            leadingIcon="book-open"
+            size="sm"
+            onPress={handleOpenAllJournals}
+            testID="favourites-all-journals-button"
+          />
         </View>
-        <CaptionText color="textSecondary" style={styles.subtitle}>
-          Your saved destinations and travel memories.
+        <CaptionText
+          color="textSecondary"
+          style={styles.subtitle}
+          testID="favourites-count"
+        >
+          {savedSubtitle}
         </CaptionText>
       </View>
+
+      <OfflineBanner
+        visible={isUsingOfflineCache}
+        message="You're offline. Showing cached favourites."
+        onRetry={handleRefresh}
+        style={styles.offlineBanner}
+      />
 
       {lastRemoved ? (
         <View
@@ -214,19 +239,17 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
     paddingBottom: spacing.md,
   },
-  headerTopRow: {
+  headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  countBadge: {
-    backgroundColor: colors.primarySoft,
-    borderRadius: radius.full,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs + 1,
-  },
   subtitle: {
     marginTop: spacing.xs,
+  },
+  offlineBanner: {
+    marginHorizontal: layout.screenPaddingHorizontal,
+    marginBottom: spacing.md,
   },
   undoBanner: {
     flexDirection: 'row',
@@ -252,7 +275,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing['2xl'],
   },
   separator: {
-    height: spacing.lg,
+    height: spacing.md,
   },
   stateBlock: {
     marginTop: spacing.xl,

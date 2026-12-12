@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
-import { colors, layout, spacing } from '@/theme';
+import { layout, spacing, useAppTheme } from '@/theme';
 import { AppText, CaptionText } from './AppText';
 import { BackButton } from '../navigation/BackButton';
 
@@ -27,6 +27,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   bordered = false,
   style,
 }) => {
+  const { colors } = useAppTheme();
   const leftContent =
     leftAccessory ??
     (showBackButton && onBackPress ? (
@@ -37,15 +38,19 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     <View
       style={[
         styles.container,
-        bordered ? styles.bordered : undefined,
+        { backgroundColor: colors.background },
+        bordered
+          ? [styles.bordered, { borderBottomColor: colors.border }]
+          : undefined,
         style,
       ]}
     >
-      <View style={styles.sideSlot}>{leftContent}</View>
+      {leftContent ? <View style={styles.sideSlot}>{leftContent}</View> : null}
 
       <View
         style={[
           styles.titleContainer,
+          !leftContent ? styles.titleFlushLeft : undefined,
           centerTitle ? styles.titleCentered : undefined,
         ]}
       >
@@ -66,7 +71,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         ) : null}
       </View>
 
-      <View style={[styles.sideSlot, styles.rightSlot]}>{rightAccessory}</View>
+      {rightAccessory || centerTitle ? (
+        <View style={[styles.sideSlot, styles.rightSlot]}>{rightAccessory}</View>
+      ) : null}
     </View>
   );
 };
@@ -78,24 +85,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: layout.screenPaddingHorizontal,
-    backgroundColor: colors.background,
+    paddingVertical: spacing.xs,
   },
   bordered: {
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
   },
   sideSlot: {
     minWidth: layout.minTouchTarget,
     alignItems: 'flex-start',
     justifyContent: 'center',
+    marginLeft: -spacing.xs,
   },
   rightSlot: {
     alignItems: 'flex-end',
+    marginLeft: 0,
+    marginRight: -spacing.xs,
   },
   titleContainer: {
     flex: 1,
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: spacing.xs,
     justifyContent: 'center',
+  },
+  titleFlushLeft: {
+    paddingLeft: 0,
   },
   titleCentered: {
     alignItems: 'center',

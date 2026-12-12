@@ -7,9 +7,9 @@ import {
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { AppCard, AppText, CaptionText, Divider, IconButton } from '@/components';
+import { AppCard, AppText, CaptionText } from '@/components';
 import { CURATED_COUNTRY_IMAGES } from '@/features/countries/utils/countryFilters';
-import { colors, layout, radius, spacing } from '@/theme';
+import { colors, fontFamilies, spacing } from '@/theme';
 import {
   FavouriteCountryItem,
   formatJournalCountLabel,
@@ -22,10 +22,14 @@ export interface FavouriteCountryCardProps {
   onRemoveFavorite: (cca3: string, name: string) => void;
 }
 
+const CARD_HEIGHT = 112;
+const MEDIA_WIDTH = 104;
+
 /**
- * Spacious travel-style card for saved countries on the Favourites screen.
- * Uses separate non-nested pressable zones (country body, floating heart,
- * and bottom journal bar) so every tap target works reliably on Android & iOS.
+ * Compact horizontal favourite country card matching Travora's reference layout:
+ * left destination thumbnail, right country info + blue heart button, and
+ * bottom journal count + "Travel notes >" / "Add note >" action.
+ * Uses sibling Pressables (never nested) so every tap target works reliably.
  */
 export const FavouriteCountryCard: React.FC<FavouriteCountryCardProps> =
   React.memo(({ item, onPressCountry, onPressJournal, onRemoveFavorite }) => {
@@ -37,10 +41,11 @@ export const FavouriteCountryCard: React.FC<FavouriteCountryCardProps> =
 
     const displayName = country?.name ?? cca3;
     const flagEmoji = country?.flagEmoji ?? '🌍';
-    const regionLabel = country?.region ?? '';
-    const locationParts = [country?.capital, country?.subregion].filter(Boolean);
-    const locationText =
-      locationParts.join(' · ') || regionLabel || 'Details unavailable';
+    const locationParts = [
+      country?.capital,
+      country?.subregion || country?.region,
+    ].filter(Boolean);
+    const locationText = locationParts.join(' · ') || 'Details unavailable';
 
     const resolvedImage: ImageSourcePropType | null =
       curatedImage && !photoFailed
@@ -55,154 +60,130 @@ export const FavouriteCountryCard: React.FC<FavouriteCountryCardProps> =
     return (
       <AppCard
         padding="none"
-        borderRadiusSize="xl"
-        shadow="md"
+        borderRadiusSize="lg"
+        shadow="sm"
         style={styles.card}
       >
-        <View testID={`favourite-country-card-${cca3}`}>
-          {/* Top media + country info pressable area -> opens Country Details */}
-          <View style={styles.mediaWrapper}>
-            <Pressable
-              onPress={() => onPressCountry(cca3)}
-              accessibilityRole="button"
-              accessibilityLabel={`View details for ${displayName}`}
-              testID={`favourite-open-details-${cca3}`}
-              style={({ pressed }) => [
-                styles.mediaPressable,
-                pressed ? styles.pressedMedia : undefined,
-              ]}
-            >
-              {resolvedImage ? (
-                <Image
-                  source={resolvedImage}
-                  style={styles.image}
-                  resizeMode="cover"
-                  onError={() => {
-                    if (curatedImage && !photoFailed) {
-                      setPhotoFailed(true);
-                    } else {
-                      setFlagFailed(true);
-                    }
-                  }}
-                  accessibilityLabel={
-                    country?.flagAlt ?? `Flag of ${displayName}`
-                  }
-                />
-              ) : (
-                <View style={styles.fallbackMedia}>
-                  <AppText variant="display" style={styles.fallbackEmoji}>
-                    {flagEmoji}
-                  </AppText>
-                </View>
-              )}
-
-              {regionLabel ? (
-                <View style={styles.regionPill}>
-                  <CaptionText color="textPrimary">{regionLabel}</CaptionText>
-                </View>
-              ) : null}
-            </Pressable>
-
-            {/* Floating favourite button sits as a sibling (not nested) for clean taps */}
-            <View style={styles.favoriteOverlay}>
-              <IconButton
-                icon="heart"
-                variant="overlay"
-                size="sm"
-                iconColor="primary"
-                onPress={() => onRemoveFavorite(cca3, displayName)}
-                accessibilityLabel={`Remove ${displayName} from favourites`}
-                testID={`favourite-remove-${cca3}`}
-              />
-            </View>
-          </View>
-
+        <View
+          style={styles.row}
+          testID={`favourite-country-card-${cca3}`}
+        >
+          {/* Left destination image -> opens Country Details */}
           <Pressable
             onPress={() => onPressCountry(cca3)}
             accessibilityRole="button"
-            accessibilityLabel={`${displayName}, ${locationText}`}
+            accessibilityLabel={`View details for ${displayName}`}
+            testID={`favourite-open-details-${cca3}`}
             style={({ pressed }) => [
-              styles.infoSection,
-              pressed ? styles.pressedRow : undefined,
+              styles.media,
+              pressed ? styles.pressed : undefined,
             ]}
           >
-            <View style={styles.titleRow}>
-              <AppText variant="h2" style={styles.flagEmoji}>
-                {flagEmoji}
-              </AppText>
-              <AppText
-                variant="h2"
-                color="textPrimary"
-                numberOfLines={1}
-                style={styles.name}
-              >
-                {displayName}
-              </AppText>
-              <Feather
-                name="chevron-right"
-                size={20}
-                color={colors.textMuted}
+            {resolvedImage ? (
+              <Image
+                source={resolvedImage}
+                style={styles.image}
+                resizeMode="cover"
+                onError={() => {
+                  if (curatedImage && !photoFailed) {
+                    setPhotoFailed(true);
+                  } else {
+                    setFlagFailed(true);
+                  }
+                }}
+                accessibilityLabel={
+                  country?.flagAlt ?? `Flag of ${displayName}`
+                }
               />
-            </View>
-
-            <View style={styles.locationRow}>
-              <Feather
-                name="map-pin"
-                size={13}
-                color={colors.textSecondary}
-                style={styles.pinIcon}
-              />
-              <CaptionText
-                color="textSecondary"
-                numberOfLines={1}
-                style={styles.locationText}
-              >
-                {locationText}
-              </CaptionText>
-            </View>
+            ) : (
+              <View style={styles.fallbackMedia}>
+                <AppText variant="h1">{flagEmoji}</AppText>
+              </View>
+            )}
           </Pressable>
 
-          <Divider />
+          {/* Right info & journal bar */}
+          <View style={styles.content}>
+            <View style={styles.topRow}>
+              <Pressable
+                onPress={() => onPressCountry(cca3)}
+                accessibilityRole="button"
+                accessibilityLabel={`${displayName}, ${locationText}`}
+                style={({ pressed }) => [
+                  styles.titleBlock,
+                  pressed ? styles.pressed : undefined,
+                ]}
+              >
+                <View style={styles.nameRow}>
+                  <AppText variant="bodySmall" style={styles.flagEmoji}>
+                    {flagEmoji}
+                  </AppText>
+                  <AppText
+                    variant="body"
+                    color="textPrimary"
+                    numberOfLines={1}
+                    style={styles.name}
+                  >
+                    {displayName}
+                  </AppText>
+                </View>
 
-          {/* Dedicated full-width Travel Journal bar -> opens TravelJournal */}
-          <Pressable
-            onPress={() => onPressJournal(cca3)}
-            accessibilityRole="button"
-            accessibilityLabel={`${journalActionLabel} for ${displayName}`}
-            testID={`favourite-journal-action-${cca3}`}
-            style={({ pressed }) => [
-              styles.journalBar,
-              pressed ? styles.pressedRow : undefined,
-            ]}
-          >
-            <View style={styles.journalLeft}>
-              <View style={styles.journalIconBadge}>
-                <Feather
-                  name="book-open"
-                  size={15}
-                  color={colors.primary}
-                />
-              </View>
+                <CaptionText
+                  color="textSecondary"
+                  numberOfLines={1}
+                  style={styles.locationText}
+                >
+                  {locationText}
+                </CaptionText>
+              </Pressable>
+
+              <Pressable
+                onPress={() => onRemoveFavorite(cca3, displayName)}
+                accessibilityRole="button"
+                accessibilityLabel={`Remove ${displayName} from favourites`}
+                testID={`favourite-remove-${cca3}`}
+                hitSlop={12}
+                style={({ pressed }) => [
+                  styles.heartButton,
+                  pressed ? styles.pressed : undefined,
+                ]}
+              >
+                <Feather name="heart" size={18} color={colors.primary} />
+              </Pressable>
+            </View>
+
+            <View style={styles.bottomRow}>
               <CaptionText
-                color="textSecondary"
+                color={journalCount > 0 ? 'accent' : 'textSecondary'}
                 numberOfLines={1}
+                style={styles.journalCount}
                 testID={`favourite-journal-count-${cca3}`}
               >
                 {journalLabel}
               </CaptionText>
-            </View>
 
-            <View style={styles.journalActionPill}>
-              <CaptionText color="primary" style={styles.journalActionText}>
-                {journalActionLabel}
-              </CaptionText>
-              <Feather
-                name="arrow-right"
-                size={14}
-                color={colors.primary}
-              />
+              <Pressable
+                onPress={() => onPressJournal(cca3)}
+                accessibilityRole="button"
+                accessibilityLabel={`${journalActionLabel} for ${displayName}`}
+                testID={`favourite-journal-action-${cca3}`}
+                hitSlop={10}
+                style={({ pressed }) => [
+                  styles.journalAction,
+                  pressed ? styles.pressed : undefined,
+                ]}
+              >
+                <CaptionText color="primary" style={styles.journalActionText}>
+                  {journalActionLabel}
+                </CaptionText>
+                <Feather
+                  name="chevron-right"
+                  size={14}
+                  color={colors.primary}
+                />
+              </Pressable>
             </View>
-          </Pressable>
+          </View>
         </View>
       </AppCard>
     );
@@ -212,22 +193,18 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
   },
-  mediaWrapper: {
-    width: '100%',
-    height: 148,
+  row: {
+    flexDirection: 'row',
+    height: CARD_HEIGHT,
+  },
+  media: {
+    width: MEDIA_WIDTH,
+    height: CARD_HEIGHT,
     backgroundColor: colors.surfaceSubtle,
-    position: 'relative',
-  },
-  mediaPressable: {
-    width: '100%',
-    height: '100%',
-  },
-  pressedMedia: {
-    opacity: 0.92,
   },
   image: {
-    width: '100%',
-    height: '100%',
+    width: MEDIA_WIDTH,
+    height: CARD_HEIGHT,
   },
   fallbackMedia: {
     flex: 1,
@@ -235,87 +212,59 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.primarySoft,
   },
-  fallbackEmoji: {
-    fontSize: 48,
-    lineHeight: 56,
-  },
-  regionPill: {
-    position: 'absolute',
-    top: spacing.md,
-    left: spacing.md,
-    backgroundColor: colors.whiteAlpha92,
-    borderRadius: radius.full,
+  content: {
+    flex: 1,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
+    paddingVertical: spacing.md - 2,
+    justifyContent: 'space-between',
   },
-  favoriteOverlay: {
-    position: 'absolute',
-    top: spacing.xs,
-    right: spacing.xs,
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
   },
-  infoSection: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md + 2,
+  titleBlock: {
+    flex: 1,
+    marginRight: spacing.sm,
   },
-  titleRow: {
+  nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   flagEmoji: {
-    marginRight: spacing.sm,
+    marginRight: spacing.xs + 2,
   },
   name: {
     flex: 1,
-    marginRight: spacing.sm,
-  },
-  locationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: spacing.xs,
-  },
-  pinIcon: {
-    marginRight: spacing.xs + 2,
+    fontFamily: fontFamilies.semibold,
   },
   locationText: {
-    flex: 1,
+    marginTop: 2,
   },
-  journalBar: {
-    minHeight: layout.minTouchTarget,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm + 2,
+  heartButton: {
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bottomRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: colors.background,
   },
-  journalLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  journalCount: {
     flex: 1,
-    marginRight: spacing.md,
+    marginRight: spacing.sm,
   },
-  journalIconBadge: {
-    width: 30,
-    height: 30,
-    borderRadius: radius.sm,
-    backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.sm + 2,
-  },
-  journalActionPill: {
+  journalAction: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.primarySoft,
-    borderRadius: radius.full,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs + 2,
-    gap: spacing.xs,
   },
   journalActionText: {
-    fontWeight: '600',
+    fontFamily: fontFamilies.semibold,
+    marginRight: 2,
   },
-  pressedRow: {
-    backgroundColor: colors.surfaceSubtle,
+  pressed: {
+    opacity: 0.7,
   },
 });

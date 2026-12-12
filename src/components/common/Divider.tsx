@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View, ViewStyle } from 'react-native';
-import { colors, ColorToken, spacing, SpacingToken } from '@/theme';
+import { ColorToken, spacing, SpacingToken, useAppTheme } from '@/theme';
 import { CaptionText } from './AppText';
 
 export interface DividerProps {
@@ -18,6 +18,7 @@ export const Divider: React.FC<DividerProps> = ({
   label,
   style,
 }) => {
+  const { colors } = useAppTheme();
   const margin = spacingSize ? spacing[spacingSize] : 0;
 
   if (orientation === 'vertical') {

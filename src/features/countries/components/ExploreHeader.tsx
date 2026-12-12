@@ -1,9 +1,26 @@
 import React, { useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import {
+  Image,
+  ImageSourcePropType,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { AppText, CaptionText } from '@/components';
 import { AuthUser } from '@/features/auth';
-import { colors, layout, radius, shadows, spacing } from '@/theme';
+import { selectProfileAvatarUri } from '@/features/profile/store/preferencesSlice';
+import { useAppSelector } from '@/store/hooks';
+import {
+  colors,
+  fontFamilies,
+  layout,
+  radius,
+  shadows,
+  spacing,
+} from '@/theme';
 import { getTimeOfDayGreeting } from '../api/countriesApi';
+
+const DEFAULT_PROFILE_AVATAR: ImageSourcePropType = require('../../../../assets/images/profile-avatar.jpg');
 
 export interface ExploreHeaderProps {
   user: AuthUser | null;
@@ -27,12 +44,16 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
   user,
   onProfilePress,
 }) => {
+  const customAvatarUri = useAppSelector(selectProfileAvatarUri);
   const [imageFailed, setImageFailed] = useState(false);
 
   const greeting = getTimeOfDayGreeting();
   const displayName = user?.firstName?.trim() || user?.username || 'Traveller';
   const initials = getUserInitials(user);
-  const showAvatarImage = Boolean(user?.image) && !imageFailed;
+  const avatarSource: ImageSourcePropType =
+    customAvatarUri && !imageFailed
+      ? { uri: customAvatarUri }
+      : DEFAULT_PROFILE_AVATAR;
 
   return (
     <View style={styles.container}>
@@ -65,9 +86,9 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
         ]}
       >
         <View style={styles.avatarCircle}>
-          {showAvatarImage && user?.image ? (
+          {!imageFailed || customAvatarUri ? (
             <Image
-              source={{ uri: user.image }}
+              source={avatarSource}
               style={styles.avatarImage}
               onError={() => setImageFailed(true)}
               accessibilityLabel={`${displayName}'s profile avatar`}
@@ -120,7 +141,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   initials: {
-    fontWeight: '700',
+    fontFamily: fontFamilies.bold,
   },
   pressed: {
     opacity: 0.8,

@@ -10,7 +10,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
-import { colors, ColorToken, layout } from '@/theme';
+import { ColorToken, layout, useAppTheme } from '@/theme';
 
 export interface ScreenContainerProps {
   children: React.ReactNode;
@@ -39,6 +39,7 @@ export const ScreenContainer: React.FC<ScreenContainerProps> = ({
   contentContainerStyle,
   testID,
 }) => {
+  const { colors } = useAppTheme();
   const paddingStyle = padded ? styles.padded : undefined;
 
   const content = scrollable ? (
