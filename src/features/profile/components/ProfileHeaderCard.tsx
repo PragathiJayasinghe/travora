@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, ImageSourcePropType, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { AppCard, AppText, CaptionText } from '@/components';
 import { AuthUser } from '@/features/auth';
 import { colors, radius, spacing } from '@/theme';
+
+const DEFAULT_PROFILE_AVATAR: ImageSourcePropType = require('../../../../assets/images/profile-avatar.jpg');
 
 export interface ProfileHeaderCardProps {
   user: AuthUser | null;
@@ -35,7 +37,7 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
     : 'Traveller';
   const usernameLabel = user?.username ? `@${user.username}` : '';
   const initials = getInitials(user);
-  const showImage = Boolean(user?.image) && !imageError;
+  const showImage = !imageError;
 
   const savedText = `${savedCount} saved`;
   const journalText =
@@ -52,9 +54,9 @@ export const ProfileHeaderCard: React.FC<ProfileHeaderCardProps> = ({
     >
       <View style={styles.row} testID="profile-header-card">
         <View style={styles.avatar}>
-          {showImage && user?.image ? (
+          {showImage ? (
             <Image
-              source={{ uri: user.image }}
+              source={DEFAULT_PROFILE_AVATAR}
               style={styles.avatarImage}
               resizeMode="cover"
               onError={() => setImageError(true)}

@@ -20,6 +20,11 @@ export const CURATED_COUNTRY_IMAGES: Partial<
   Record<string, ImageSourcePropType>
 > = {
   JPN: require('../../../../assets/images/featured-japan.jpg'),
+  ISL: require('../../../../assets/images/country-iceland.jpg'),
+  PRT: require('../../../../assets/images/country-portugal.jpg'),
+  MAR: require('../../../../assets/images/country-morocco.jpg'),
+  NZL: require('../../../../assets/images/country-newzealand.jpg'),
+  ITA: require('../../../../assets/images/country-italy.jpg'),
 };
 
 /**

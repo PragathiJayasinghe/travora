@@ -1,9 +1,17 @@
 import React, { useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import {
+  Image,
+  ImageSourcePropType,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { AppText, CaptionText } from '@/components';
 import { AuthUser } from '@/features/auth';
 import { colors, layout, radius, shadows, spacing } from '@/theme';
 import { getTimeOfDayGreeting } from '../api/countriesApi';
+
+const DEFAULT_PROFILE_AVATAR: ImageSourcePropType = require('../../../../assets/images/profile-avatar.jpg');
 
 export interface ExploreHeaderProps {
   user: AuthUser | null;
@@ -32,7 +40,7 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
   const greeting = getTimeOfDayGreeting();
   const displayName = user?.firstName?.trim() || user?.username || 'Traveller';
   const initials = getUserInitials(user);
-  const showAvatarImage = Boolean(user?.image) && !imageFailed;
+  const showAvatarImage = !imageFailed;
 
   return (
     <View style={styles.container}>
@@ -65,9 +73,9 @@ export const ExploreHeader: React.FC<ExploreHeaderProps> = ({
         ]}
       >
         <View style={styles.avatarCircle}>
-          {showAvatarImage && user?.image ? (
+          {showAvatarImage ? (
             <Image
-              source={{ uri: user.image }}
+              source={DEFAULT_PROFILE_AVATAR}
               style={styles.avatarImage}
               onError={() => setImageFailed(true)}
               accessibilityLabel={`${displayName}'s profile avatar`}
