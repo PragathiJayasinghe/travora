@@ -288,6 +288,7 @@ export const EditProfileScreen: React.FC<EditProfileScreenProps> = ({
                 disabled={isUpdatingPhoto}
                 onPress={() => setShowPhotoOptions((prev) => !prev)}
                 testID="edit-profile-change-photo-button"
+                style={styles.centeredButton}
               />
 
               {customAvatarUri ? (
@@ -297,6 +298,7 @@ export const EditProfileScreen: React.FC<EditProfileScreenProps> = ({
                   disabled={isUpdatingPhoto}
                   onPress={handleResetAvatar}
                   testID="edit-profile-reset-photo-button"
+                  style={styles.centeredButton}
                 />
               ) : null}
             </View>
@@ -538,6 +540,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: spacing.md,
     gap: spacing.xs,
+  },
+  centeredButton: {
+    alignSelf: 'center',
   },
   sourceRow: {
     flexDirection: 'row',

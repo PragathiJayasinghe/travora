@@ -2,7 +2,7 @@ import React, { ComponentProps } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { AppText, CaptionText } from '@/components';
-import { colors, spacing } from '@/theme';
+import { colors, fontFamilies, spacing } from '@/theme';
 
 type FeatherIconName = ComponentProps<typeof Feather>['name'];
 
@@ -48,6 +48,6 @@ const styles = StyleSheet.create({
     marginRight: spacing.xs + 2,
   },
   value: {
-    fontWeight: '500',
+    fontFamily: fontFamilies.medium,
   },
 });

@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { AppText } from '@/components';
-import { colors, layout, spacing } from '@/theme';
+import { colors, fontFamilies, layout, spacing } from '@/theme';
 
 export interface ProfileInformationRowProps {
   label: string;
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   value: {
-    fontWeight: '500',
+    fontFamily: fontFamilies.medium,
     textAlign: 'right',
     flexShrink: 1,
   },

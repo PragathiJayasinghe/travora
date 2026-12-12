@@ -10,7 +10,14 @@ import { AppText, CaptionText } from '@/components';
 import { AuthUser } from '@/features/auth';
 import { selectProfileAvatarUri } from '@/features/profile/store/preferencesSlice';
 import { useAppSelector } from '@/store/hooks';
-import { colors, layout, radius, shadows, spacing } from '@/theme';
+import {
+  colors,
+  fontFamilies,
+  layout,
+  radius,
+  shadows,
+  spacing,
+} from '@/theme';
 import { getTimeOfDayGreeting } from '../api/countriesApi';
 
 const DEFAULT_PROFILE_AVATAR: ImageSourcePropType = require('../../../../assets/images/profile-avatar.jpg');
@@ -134,7 +141,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   initials: {
-    fontWeight: '700',
+    fontFamily: fontFamilies.bold,
   },
   pressed: {
     opacity: 0.8,

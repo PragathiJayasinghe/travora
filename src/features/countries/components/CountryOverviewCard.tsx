@@ -2,7 +2,7 @@ import React, { ComponentProps } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { AppCard, AppText, CaptionText } from '@/components';
-import { colors, radius, spacing } from '@/theme';
+import { colors, fontFamilies, radius, spacing } from '@/theme';
 
 type FeatherIconName = ComponentProps<typeof Feather>['name'];
 
@@ -45,6 +45,7 @@ export const CountryOverviewCard: React.FC<CountryOverviewCardProps> = ({
 const styles = StyleSheet.create({
   card: {
     flex: 1,
+    minHeight: 118,
   },
   iconCircle: {
     width: 36,
@@ -59,7 +60,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   value: {
-    fontWeight: '600',
+    fontFamily: fontFamilies.semibold,
   },
   subtitle: {
     marginTop: spacing.xs,

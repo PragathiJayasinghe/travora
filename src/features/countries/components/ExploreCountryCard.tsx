@@ -1,8 +1,13 @@
 import React, { useState } from 'react';
-import { Image, ImageSourcePropType, StyleSheet, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import {
+  Image,
+  ImageSourcePropType,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { AppCard, AppText, CaptionText, IconButton } from '@/components';
-import { colors, spacing } from '@/theme';
+import { colors, fontFamilies, spacing } from '@/theme';
 import { Country } from '../types/country.types';
 
 export interface ExploreCountryCardProps {
@@ -15,8 +20,8 @@ export interface ExploreCountryCardProps {
 
 /**
  * Compact 2-column country card shared across Explore and Search grids.
- * Displays curated destination photography when available, falling back
- * cleanly to the official REST Countries flag image and then flag emoji.
+ * Uses sibling pressables (never nested) so tapping the favourite heart never
+ * triggers navigation to Country Details.
  */
 export const ExploreCountryCard: React.FC<ExploreCountryCardProps> = React.memo(
   ({ country, destinationImage, isFavorite, onToggleFavorite, onPress }) => {
@@ -30,45 +35,83 @@ export const ExploreCountryCard: React.FC<ExploreCountryCardProps> = React.memo(
           ? { uri: country.flagUrl }
           : null;
 
+    const subtitleText = [country.capital, country.region]
+      .filter(Boolean)
+      .join(' · ');
+
     return (
       <AppCard
-        onPress={() => onPress(country.cca3)}
         padding="none"
         borderRadiusSize="lg"
         shadow="sm"
-        accessibilityLabel={`${country.name}, ${country.region}`}
         style={styles.card}
       >
-        <View
-          style={styles.media}
-          testID={`popular-country-card-${country.cca3}`}
-        >
-          {resolvedImage ? (
-            <Image
-              source={resolvedImage}
-              style={styles.flagImage}
-              resizeMode="cover"
-              onError={() => {
-                if (destinationImage && !photoError) {
-                  setPhotoError(true);
-                } else {
-                  setFlagError(true);
-                }
-              }}
-              accessibilityLabel={country.flagAlt}
-            />
-          ) : (
-            <View style={styles.flagFallback}>
-              <AppText variant="display">{country.flagEmoji}</AppText>
+        <View style={styles.mediaWrapper}>
+          <Pressable
+            onPress={() => onPress(country.cca3)}
+            accessibilityRole="button"
+            accessibilityLabel={`${country.name}, ${country.region}`}
+            style={({ pressed }) => [
+              styles.cardPressable,
+              pressed ? styles.pressed : undefined,
+            ]}
+          >
+            <View
+              style={styles.media}
+              testID={`popular-country-card-${country.cca3}`}
+            >
+              {resolvedImage ? (
+                <Image
+                  source={resolvedImage}
+                  style={styles.flagImage}
+                  resizeMode="cover"
+                  onError={() => {
+                    if (destinationImage && !photoError) {
+                      setPhotoError(true);
+                    } else {
+                      setFlagError(true);
+                    }
+                  }}
+                  accessibilityLabel={country.flagAlt}
+                />
+              ) : (
+                <View style={styles.flagFallback}>
+                  <AppText variant="display">{country.flagEmoji}</AppText>
+                </View>
+              )}
             </View>
-          )}
+
+            <View style={styles.body}>
+              <View style={styles.titleRow}>
+                <AppText variant="bodySmall" style={styles.flagEmoji}>
+                  {country.flagEmoji}
+                </AppText>
+                <AppText
+                  variant="body"
+                  color="textPrimary"
+                  numberOfLines={1}
+                  style={styles.name}
+                >
+                  {country.name}
+                </AppText>
+              </View>
+
+              <CaptionText
+                color="textSecondary"
+                numberOfLines={1}
+                style={styles.subtitle}
+              >
+                {subtitleText || 'Explore destination'}
+              </CaptionText>
+            </View>
+          </Pressable>
 
           <View style={styles.favoriteButton}>
             <IconButton
               icon="heart"
               variant="overlay"
               size="sm"
-              iconColor={isFavorite ? 'favoriteActive' : 'textPrimary'}
+              iconColor={isFavorite ? 'primary' : 'textPrimary'}
               onPress={() => onToggleFavorite(country.cca3)}
               accessibilityLabel={
                 isFavorite
@@ -79,40 +122,6 @@ export const ExploreCountryCard: React.FC<ExploreCountryCardProps> = React.memo(
             />
           </View>
         </View>
-
-        <View style={styles.body}>
-          <View style={styles.titleRow}>
-            <AppText variant="bodySmall" style={styles.flagEmoji}>
-              {country.flagEmoji}
-            </AppText>
-            <AppText
-              variant="body"
-              color="textPrimary"
-              numberOfLines={1}
-              style={styles.name}
-            >
-              {country.name}
-            </AppText>
-          </View>
-
-          <CaptionText color="textSecondary" numberOfLines={1}>
-            {country.region}
-          </CaptionText>
-
-          {country.capital ? (
-            <View style={styles.capitalRow}>
-              <Feather
-                name="map-pin"
-                size={11}
-                color={colors.textMuted}
-                style={styles.pinIcon}
-              />
-              <CaptionText color="textMuted" numberOfLines={1} style={styles.capital}>
-                {country.capital}
-              </CaptionText>
-            </View>
-          ) : null}
-        </View>
       </AppCard>
     );
   },
@@ -122,11 +131,20 @@ const styles = StyleSheet.create({
   card: {
     flex: 1,
   },
+  mediaWrapper: {
+    flex: 1,
+    position: 'relative',
+  },
+  cardPressable: {
+    flex: 1,
+  },
+  pressed: {
+    opacity: 0.9,
+  },
   media: {
-    height: 104,
+    height: 112,
     width: '100%',
     backgroundColor: colors.surfaceSubtle,
-    position: 'relative',
   },
   flagImage: {
     width: '100%',
@@ -136,6 +154,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: colors.primarySoft,
   },
   favoriteButton: {
     position: 'absolute',
@@ -143,8 +162,10 @@ const styles = StyleSheet.create({
     right: spacing.xs,
   },
   body: {
-    padding: spacing.md,
-    gap: 2,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md - 2,
+    minHeight: 62,
+    justifyContent: 'center',
   },
   titleRow: {
     flexDirection: 'row',
@@ -155,17 +176,9 @@ const styles = StyleSheet.create({
   },
   name: {
     flex: 1,
-    fontWeight: '600',
+    fontFamily: fontFamilies.semibold,
   },
-  capitalRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: spacing.xs,
-  },
-  pinIcon: {
-    marginRight: spacing.xs,
-  },
-  capital: {
-    flex: 1,
+  subtitle: {
+    marginTop: 3,
   },
 });

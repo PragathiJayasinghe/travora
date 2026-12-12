@@ -2,7 +2,7 @@ import React, { ComponentProps } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { AppCard, AppText, CaptionText } from '@/components';
-import { colors, radius, spacing } from '@/theme';
+import { colors, fontFamilies, radius, spacing } from '@/theme';
 import { RegionName, RegionSummary } from '../types/country.types';
 
 type FeatherIconName = ComponentProps<typeof Feather>['name'];
@@ -71,6 +71,8 @@ export const RegionCard: React.FC<RegionCardProps> = React.memo(
 const styles = StyleSheet.create({
   card: {
     flex: 1,
+    minHeight: 68,
+    justifyContent: 'center',
   },
   row: {
     flexDirection: 'row',
@@ -90,6 +92,6 @@ const styles = StyleSheet.create({
     marginRight: spacing.xs,
   },
   regionName: {
-    fontWeight: '600',
+    fontFamily: fontFamilies.semibold,
   },
 });

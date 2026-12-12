@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { AppText, CaptionText } from '@/components';
-import { colors, layout, radius, spacing } from '@/theme';
+import { colors, fontFamilies, layout, radius, spacing } from '@/theme';
 
 type FeatherIconName = ComponentProps<typeof Feather>['name'];
 
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     marginRight: spacing.sm,
   },
   title: {
-    fontWeight: '500',
+    fontFamily: fontFamilies.medium,
     marginBottom: 2,
   },
   rightValue: {
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   valueText: {
-    fontWeight: '600',
+    fontFamily: fontFamilies.semibold,
   },
   controlSlot: {
     minWidth: 52,

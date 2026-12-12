@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { AppText } from '@/components';
-import { colors, radius, spacing } from '@/theme';
+import { colors, fontFamilies, radius, spacing } from '@/theme';
 import { RegionFilterOption } from '../utils/countryFilters';
 
 export interface RegionFilterChipProps {
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
   },
   selectedLabel: {
-    fontWeight: '600',
+    fontFamily: fontFamilies.semibold,
   },
   pressed: {
     opacity: 0.85,

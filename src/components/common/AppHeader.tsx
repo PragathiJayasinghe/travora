@@ -41,11 +41,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         style,
       ]}
     >
-      <View style={styles.sideSlot}>{leftContent}</View>
+      {leftContent ? <View style={styles.sideSlot}>{leftContent}</View> : null}
 
       <View
         style={[
           styles.titleContainer,
+          !leftContent ? styles.titleFlushLeft : undefined,
           centerTitle ? styles.titleCentered : undefined,
         ]}
       >
@@ -66,7 +67,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         ) : null}
       </View>
 
-      <View style={[styles.sideSlot, styles.rightSlot]}>{rightAccessory}</View>
+      {rightAccessory || centerTitle ? (
+        <View style={[styles.sideSlot, styles.rightSlot]}>{rightAccessory}</View>
+      ) : null}
     </View>
   );
 };
@@ -78,6 +81,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: layout.screenPaddingHorizontal,
+    paddingVertical: spacing.xs,
     backgroundColor: colors.background,
   },
   bordered: {
@@ -88,14 +92,20 @@ const styles = StyleSheet.create({
     minWidth: layout.minTouchTarget,
     alignItems: 'flex-start',
     justifyContent: 'center',
+    marginLeft: -spacing.xs,
   },
   rightSlot: {
     alignItems: 'flex-end',
+    marginLeft: 0,
+    marginRight: -spacing.xs,
   },
   titleContainer: {
     flex: 1,
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: spacing.xs,
     justifyContent: 'center',
+  },
+  titleFlushLeft: {
+    paddingLeft: 0,
   },
   titleCentered: {
     alignItems: 'center',
