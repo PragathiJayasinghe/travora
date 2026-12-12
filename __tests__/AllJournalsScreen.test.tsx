@@ -91,16 +91,11 @@ afterEach(async () => {
 });
 
 describe('AllJournalsScreen', () => {
-  it('opens from Favourites and displays empty state when no memories exist', async () => {
+  it('opens directly from the Journals bottom tab and displays empty state when no memories exist', async () => {
     const { root } = await renderAppWithJournals();
 
     await ReactTestRenderer.act(async () => {
-      byTestId(root, 'tab-favourites').props.onPress();
-    });
-    await flush(2);
-
-    await ReactTestRenderer.act(async () => {
-      byTestId(root, 'favourites-all-journals-button').props.onPress();
+      byTestId(root, 'tab-journals').props.onPress();
     });
     await flush(2);
 
@@ -172,5 +167,48 @@ describe('AllJournalsScreen', () => {
 
     expect(queryByTestId(root, 'travel-journal-screen')).not.toBeNull();
     expect(hasText(root, 'Japan Journal')).toBe(true);
+  });
+
+  it('opens the New Travel Note form from the + button and lets the user pick any country inside the form', async () => {
+    const { root } = await renderAppWithJournals();
+
+    await ReactTestRenderer.act(async () => {
+      byTestId(root, 'tab-journals').props.onPress();
+    });
+    await flush(2);
+
+    await ReactTestRenderer.act(async () => {
+      byTestId(root, 'all-journals-add-button').props.onPress();
+    });
+    await flush(3);
+
+    expect(queryByTestId(root, 'travel-journal-screen')).not.toBeNull();
+    expect(queryByTestId(root, 'journal-note-input')).not.toBeNull();
+    expect(queryByTestId(root, 'journal-country-selector')).not.toBeNull();
+
+    // Open in-form country picker and choose Japan (even though favourites is empty)
+    await ReactTestRenderer.act(async () => {
+      byTestId(root, 'journal-country-selector').props.onPress();
+    });
+    await flush(2);
+
+    expect(queryByTestId(root, 'journal-country-picker-modal')).not.toBeNull();
+
+    await ReactTestRenderer.act(async () => {
+      byTestId(root, 'journal-country-option-JPN').props.onPress();
+    });
+    await flush(2);
+
+    await ReactTestRenderer.act(async () => {
+      byTestId(root, 'journal-note-input').props.onChangeText(
+        'Sunset over Shibuya Sky',
+      );
+    });
+    await ReactTestRenderer.act(async () => {
+      await byTestId(root, 'journal-save-button').props.onPress();
+    });
+    await flush(3);
+
+    expect(hasText(root, 'Sunset over Shibuya Sky')).toBe(true);
   });
 });

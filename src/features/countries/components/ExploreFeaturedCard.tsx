@@ -40,7 +40,7 @@ function buildFactualSummary(country: Country): string {
 export const ExploreFeaturedCard: React.FC<ExploreFeaturedCardProps> = ({
   country,
   imageSource,
-  badge = "Editor's Pick",
+  badge,
   isFavorite,
   onToggleFavorite,
   onPress,
@@ -96,9 +96,13 @@ export const ExploreFeaturedCard: React.FC<ExploreFeaturedCardProps> = ({
           <View style={[StyleSheet.absoluteFill, styles.scrim]} />
 
           <View style={styles.topRow}>
-            <View style={styles.badge}>
-              <CaptionText color="textOnPrimary">{badge}</CaptionText>
-            </View>
+            {badge ? (
+              <View style={styles.badge}>
+                <CaptionText color="textOnPrimary">{badge}</CaptionText>
+              </View>
+            ) : (
+              <View />
+            )}
           </View>
 
           <View style={styles.bottomRow}>
@@ -132,7 +136,7 @@ export const ExploreFeaturedCard: React.FC<ExploreFeaturedCardProps> = ({
               <Feather
                 name="arrow-up-right"
                 size={20}
-                color={colors.textOnPrimary}
+                color={colors.textPrimary}
               />
             </View>
           </View>
@@ -141,15 +145,16 @@ export const ExploreFeaturedCard: React.FC<ExploreFeaturedCardProps> = ({
         <View style={styles.favoriteOverlay}>
           <IconButton
             icon="heart"
-            variant="overlay"
+            variant={isFavorite ? 'filled' : 'overlay'}
             size="sm"
-            iconColor={isFavorite ? 'primary' : 'textPrimary'}
+            iconColor={isFavorite ? 'textOnPrimary' : 'textPrimary'}
             onPress={() => onToggleFavorite(country.cca3)}
             accessibilityLabel={
               isFavorite
                 ? `Remove ${country.name} from favourites`
                 : `Add ${country.name} to favourites`
             }
+            accessibilityState={{ selected: isFavorite }}
             testID={`featured-favorite-${country.cca3}`}
           />
         </View>
@@ -232,7 +237,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: radius.full,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.whiteAlpha92,
     alignItems: 'center',
     justifyContent: 'center',
   },

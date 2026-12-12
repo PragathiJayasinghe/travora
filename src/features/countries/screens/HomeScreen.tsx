@@ -1,12 +1,13 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import {
   ImageSourcePropType,
-  Pressable,
   RefreshControl,
+  ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
 import {
+  CaptionText,
   EmptyState,
   ErrorState,
   LoadingIndicator,
@@ -14,27 +15,37 @@ import {
   ScreenContainer,
   SearchInput,
   SectionHeader,
+  TextButton,
 } from '@/components';
 import { selectCurrentUser } from '@/features/auth';
 import { selectIsUsingOfflineCache } from '@/features/profile/store/preferencesSlice';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import type { MainTabScreenProps } from '@/navigation/types';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { colors, spacing } from '@/theme';
+import { spacing, useAppTheme } from '@/theme';
 import {
   selectFeaturedCountry,
   selectPopularCountries,
   selectRegionSummaries,
   useGetAllCountriesQuery,
 } from '../api/countriesApi';
+import { ExploreCountryCard } from '../components/ExploreCountryCard';
 import { ExploreFeaturedCard } from '../components/ExploreFeaturedCard';
 import { ExploreHeader } from '../components/ExploreHeader';
 import { PopularCountriesSection } from '../components/PopularCountriesSection';
 import { RegionCard } from '../components/RegionCard';
+import { RegionFilterChip } from '../components/RegionFilterChip';
 import {
   selectFavoriteIds,
   toggleFavoriteAndPersist,
 } from '../store/favoritesSlice';
-import { RegionName, RegionSummary } from '../types/country.types';
+import { Country, RegionName, RegionSummary } from '../types/country.types';
+import {
+  CURATED_COUNTRY_IMAGES,
+  filterCountries,
+  REGION_FILTER_OPTIONS,
+  RegionFilterOption,
+} from '../utils/countryFilters';
 
 const FEATURED_DESTINATION_IMAGE: ImageSourcePropType = require('../../../../assets/images/featured-japan.jpg');
 
@@ -42,9 +53,17 @@ type HomeScreenProps = MainTabScreenProps<'Explore'>;
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const dispatch = useAppDispatch();
+  const { colors } = useAppTheme();
   const user = useAppSelector(selectCurrentUser);
   const favoriteIds = useAppSelector(selectFavoriteIds);
   const isUsingOfflineCache = useAppSelector(selectIsUsingOfflineCache);
+
+  const [query, setQuery] = useState('');
+  const [selectedRegion, setSelectedRegion] =
+    useState<RegionFilterOption>('All');
+  const [showAllCountries, setShowAllCountries] = useState(false);
+
+  const debouncedQuery = useDebouncedValue(query, 200);
 
   const {
     data: countries = [],
@@ -53,6 +72,24 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
     isError,
     refetch,
   } = useGetAllCountriesQuery();
+
+  const isFiltering =
+    debouncedQuery.trim().length > 0 ||
+    selectedRegion !== 'All' ||
+    showAllCountries;
+
+  const filteredCountries = useMemo(
+    () => filterCountries(countries, debouncedQuery, selectedRegion),
+    [countries, debouncedQuery, selectedRegion],
+  );
+
+  const filteredRows = useMemo(() => {
+    const rows: Country[][] = [];
+    for (let i = 0; i < filteredCountries.length; i += 2) {
+      rows.push(filteredCountries.slice(i, i + 2));
+    }
+    return rows;
+  }, [filteredCountries]);
 
   const featuredCountry = useMemo(
     () => selectFeaturedCountry(countries),
@@ -81,16 +118,27 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
     navigation.navigate('Profile');
   }, [navigation]);
 
-  const handleOpenSearch = useCallback(() => {
-    navigation.navigate('Search', {});
-  }, [navigation]);
+  const handleSeeAllCountries = useCallback(() => {
+    setShowAllCountries(true);
+  }, []);
 
-  const handleSelectRegion = useCallback(
-    (region: RegionName) => {
-      navigation.navigate('Search', { region });
-    },
-    [navigation],
-  );
+  const handleSelectRegionChip = useCallback((region: RegionFilterOption) => {
+    setSelectedRegion(region);
+    if (region === 'All') {
+      setShowAllCountries(false);
+    }
+  }, []);
+
+  const handleSelectRegionCard = useCallback((region: RegionName) => {
+    setSelectedRegion(region);
+    setShowAllCountries(false);
+  }, []);
+
+  const handleResetFilters = useCallback(() => {
+    setQuery('');
+    setSelectedRegion('All');
+    setShowAllCountries(false);
+  }, []);
 
   const handleSelectCountry = useCallback(
     (cca3: string) => {
@@ -109,6 +157,11 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const handleRefresh = useCallback(() => {
     refetch();
   }, [refetch]);
+
+  const countLabel =
+    filteredCountries.length === 1
+      ? '1 country'
+      : `${filteredCountries.length} countries`;
 
   return (
     <ScreenContainer
@@ -134,20 +187,30 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         style={styles.offlineBanner}
       />
 
-      <Pressable
-        onPress={handleOpenSearch}
-        accessibilityRole="button"
-        accessibilityLabel="Search countries, capitals, or regions"
-        testID="explore-search-trigger"
-        style={styles.searchTrigger}
+      <SearchInput
+        value={query}
+        onChangeText={setQuery}
+        placeholder="Search countries, capitals, or regions..."
+        containerStyle={styles.searchBar}
+        testID="discover-search-input"
+      />
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.chipsContent}
+        style={styles.chipsScroll}
+        keyboardShouldPersistTaps="handled"
       >
-        <View pointerEvents="none">
-          <SearchInput
-            editable={false}
-            placeholder="Search countries, capitals, or regions..."
+        {REGION_FILTER_OPTIONS.map((region) => (
+          <RegionFilterChip
+            key={region}
+            label={region}
+            selected={selectedRegion === region}
+            onPress={handleSelectRegionChip}
           />
-        </View>
-      </Pressable>
+        ))}
+      </ScrollView>
 
       {isLoading ? (
         <LoadingIndicator
@@ -170,6 +233,53 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
           onActionPress={handleRefresh}
           style={styles.stateBlock}
         />
+      ) : isFiltering ? (
+        <View style={styles.resultsSection} testID="discover-country-list">
+          <View style={styles.resultsHeader}>
+            <CaptionText color="textSecondary" testID="discover-results-count">
+              {countLabel}
+            </CaptionText>
+            <TextButton
+              label="Back to highlights"
+              size="sm"
+              onPress={handleResetFilters}
+              testID="explore-reset-filters-button"
+            />
+          </View>
+
+          {filteredCountries.length === 0 ? (
+            <EmptyState
+              icon="search"
+              title="No countries found"
+              description="Try another country name or change your selected region."
+              actionLabel="Reset filters"
+              onActionPress={handleResetFilters}
+              style={styles.stateBlock}
+            />
+          ) : (
+            <View style={styles.countryGrid}>
+              {filteredRows.map((row) => (
+                <View
+                  key={row.map((item) => item.cca3).join('-')}
+                  style={styles.countryRow}
+                >
+                  {row.map((country) => (
+                    <View key={country.cca3} style={styles.gridItem}>
+                      <ExploreCountryCard
+                        country={country}
+                        destinationImage={CURATED_COUNTRY_IMAGES[country.cca3]}
+                        isFavorite={favoriteIds.includes(country.cca3)}
+                        onToggleFavorite={handleToggleFavorite}
+                        onPress={handleSelectCountry}
+                      />
+                    </View>
+                  ))}
+                  {row.length === 1 ? <View style={styles.spacer} /> : null}
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
       ) : (
         <>
           {featuredCountry ? (
@@ -190,7 +300,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
             favoriteIds={favoriteIds}
             onSelectCountry={handleSelectCountry}
             onToggleFavorite={handleToggleFavorite}
-            onSeeAll={handleOpenSearch}
+            onSeeAll={handleSeeAllCountries}
           />
 
           <View style={styles.section}>
@@ -205,7 +315,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
                     <RegionCard
                       key={summary.region}
                       summary={summary}
-                      onPress={handleSelectRegion}
+                      onPress={handleSelectRegionCard}
                     />
                   ))}
                   {row.length === 1 ? <View style={styles.spacer} /> : null}
@@ -227,11 +337,38 @@ const styles = StyleSheet.create({
   offlineBanner: {
     marginBottom: spacing.md,
   },
-  searchTrigger: {
+  searchBar: {
+    marginBottom: spacing.sm,
+  },
+  chipsScroll: {
+    marginTop: spacing.xs,
     marginBottom: spacing.xs,
   },
+  chipsContent: {
+    gap: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
+  resultsSection: {
+    marginTop: spacing.md,
+  },
+  resultsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.sm,
+  },
+  countryGrid: {
+    gap: spacing.md,
+  },
+  countryRow: {
+    flexDirection: 'row',
+    gap: spacing.md,
+  },
+  gridItem: {
+    flex: 1,
+  },
   section: {
-    marginTop: spacing.xl,
+    marginTop: spacing.lg,
   },
   stateBlock: {
     marginTop: spacing.xl,

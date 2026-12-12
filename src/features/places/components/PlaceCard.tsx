@@ -1,9 +1,22 @@
 import React, { useState } from 'react';
-import { Image, ImageSourcePropType, Pressable, StyleSheet, View } from 'react-native';
+import {
+  Image,
+  ImageSourcePropType,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { AppText, BodyText, CaptionText, OutlineButton, PrimaryButton } from '@/components';
+import {
+  AppCard,
+  AppText,
+  BodyText,
+  CaptionText,
+  OutlineButton,
+  PrimaryButton,
+} from '@/components';
 import { CURATED_COUNTRY_IMAGES } from '@/features/countries/utils/countryFilters';
-import { radius, shadows, spacing, useAppTheme } from '@/theme';
+import { fontFamilies, radius, shadows, spacing, useAppTheme } from '@/theme';
 import { VisitingPlace } from '../types';
 
 export interface PlaceCardProps {
@@ -14,9 +27,16 @@ export interface PlaceCardProps {
   onPressPlace?: (place: VisitingPlace) => void;
   /** Show the parent country badge (useful inside the Favourites tab). */
   showCountryTag?: boolean;
-  /** Use a compact horizontal-scroll width on CountryDetails. */
-  variant?: 'carousel' | 'list';
+  /**
+   * - `carousel`: Vertical card sized for horizontal scrolling on CountryDetails.
+   * - `compact`: Horizontal card matching FavouriteCountryCard in Favourites.
+   * - `list`: Full-width vertical card.
+   */
+  variant?: 'carousel' | 'compact' | 'list';
 }
+
+const COMPACT_CARD_HEIGHT = 112;
+const COMPACT_MEDIA_WIDTH = 104;
 
 export const PlaceCard: React.FC<PlaceCardProps> = ({
   place,
@@ -38,6 +58,141 @@ export const PlaceCard: React.FC<PlaceCardProps> = ({
     place.imageUrl && !remoteFailed
       ? { uri: place.imageUrl }
       : fallbackLocal;
+
+  if (variant === 'compact') {
+    return (
+      <AppCard
+        padding="none"
+        borderRadiusSize="lg"
+        shadow="sm"
+        style={styles.compactCard}
+      >
+        <View style={styles.compactRow} testID={`place-card-${place.id}`}>
+          <Pressable
+            onPress={onPressPlace ? () => onPressPlace(place) : undefined}
+            accessibilityRole="button"
+            accessibilityLabel={`View ${place.name} in ${place.countryName}`}
+            style={({ pressed }) => [
+              styles.compactMedia,
+              { backgroundColor: colors.surfaceSubtle },
+              pressed ? styles.pressed : undefined,
+            ]}
+          >
+            {imageSource ? (
+              <Image
+                source={imageSource}
+                style={styles.compactImage}
+                resizeMode="cover"
+                onError={() => setRemoteFailed(true)}
+                accessibilityLabel={place.name}
+              />
+            ) : (
+              <View
+                style={[
+                  styles.placeholder,
+                  { backgroundColor: colors.primarySoft },
+                ]}
+              >
+                <Feather name="map-pin" size={24} color={colors.primary} />
+              </View>
+            )}
+          </Pressable>
+
+          <View style={styles.compactContent}>
+            <View style={styles.compactTopRow}>
+              <Pressable
+                onPress={onPressPlace ? () => onPressPlace(place) : undefined}
+                accessibilityRole="button"
+                accessibilityLabel={`${place.name}, ${place.countryName}`}
+                style={({ pressed }) => [
+                  styles.compactTitleBlock,
+                  pressed ? styles.pressed : undefined,
+                ]}
+              >
+                <AppText
+                  variant="body"
+                  color="textPrimary"
+                  numberOfLines={1}
+                  style={styles.compactName}
+                >
+                  {place.name}
+                </AppText>
+                <CaptionText
+                  color="textSecondary"
+                  numberOfLines={1}
+                  style={styles.compactCountry}
+                >
+                  {place.countryName}
+                </CaptionText>
+              </Pressable>
+
+              <Pressable
+                onPress={() => onToggleWishlist(place)}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  isWishlisted
+                    ? `Remove ${place.name} from wishlist`
+                    : `Add ${place.name} to wishlist`
+                }
+                testID={`place-wishlist-btn-${place.id}`}
+                hitSlop={10}
+                style={({ pressed }) => [
+                  styles.compactBookmarkButton,
+                  {
+                    backgroundColor: isWishlisted
+                      ? colors.primary
+                      : colors.surfaceSubtle,
+                  },
+                  pressed ? styles.bookmarkPressed : undefined,
+                ]}
+              >
+                <Feather
+                  name="bookmark"
+                  size={14}
+                  color={isWishlisted ? colors.textOnPrimary : colors.primary}
+                />
+              </Pressable>
+            </View>
+
+            <View style={styles.compactBottomRow}>
+              <CaptionText
+                color="textSecondary"
+                numberOfLines={1}
+                style={styles.compactDesc}
+              >
+                {place.description}
+              </CaptionText>
+
+              {onPressPlace ? (
+                <Pressable
+                  onPress={() => onPressPlace(place)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Explore ${place.countryName}`}
+                  hitSlop={10}
+                  style={({ pressed }) => [
+                    styles.compactAction,
+                    pressed ? styles.pressed : undefined,
+                  ]}
+                >
+                  <CaptionText
+                    color="primary"
+                    style={styles.compactActionText}
+                  >
+                    Explore
+                  </CaptionText>
+                  <Feather
+                    name="chevron-right"
+                    size={14}
+                    color={colors.primary}
+                  />
+                </Pressable>
+              ) : null}
+            </View>
+          </View>
+        </View>
+      </AppCard>
+    );
+  }
 
   const content = (
     <View
@@ -154,6 +309,70 @@ export const PlaceCard: React.FC<PlaceCardProps> = ({
 };
 
 const styles = StyleSheet.create({
+  compactCard: {
+    width: '100%',
+  },
+  compactRow: {
+    flexDirection: 'row',
+    height: COMPACT_CARD_HEIGHT,
+  },
+  compactMedia: {
+    width: COMPACT_MEDIA_WIDTH,
+    height: COMPACT_CARD_HEIGHT,
+  },
+  compactImage: {
+    width: COMPACT_MEDIA_WIDTH,
+    height: COMPACT_CARD_HEIGHT,
+  },
+  compactContent: {
+    flex: 1,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md - 2,
+    justifyContent: 'space-between',
+  },
+  compactTopRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+  },
+  compactTitleBlock: {
+    flex: 1,
+    marginRight: spacing.sm,
+  },
+  compactName: {
+    fontFamily: fontFamilies.semibold,
+  },
+  compactCountry: {
+    marginTop: 2,
+  },
+  compactBookmarkButton: {
+    width: 30,
+    height: 30,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bookmarkPressed: {
+    opacity: 0.85,
+    transform: [{ scale: 0.92 }],
+  },
+  compactBottomRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  compactDesc: {
+    flex: 1,
+    marginRight: spacing.sm,
+  },
+  compactAction: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  compactActionText: {
+    fontFamily: fontFamilies.semibold,
+    marginRight: 2,
+  },
   card: {
     borderWidth: 1,
     borderRadius: radius.lg,
@@ -212,6 +431,6 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
   pressed: {
-    opacity: 0.92,
+    opacity: 0.85,
   },
 });

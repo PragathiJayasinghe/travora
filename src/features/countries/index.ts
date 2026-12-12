@@ -1,5 +1,4 @@
 export { HomeScreen } from './screens/HomeScreen';
-export { SearchScreen } from './screens/SearchScreen';
 export { CountryDetailsScreen } from './screens/CountryDetailsScreen';
 export {
   filterCountries,

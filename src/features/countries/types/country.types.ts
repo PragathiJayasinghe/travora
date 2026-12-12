@@ -45,6 +45,7 @@ export interface ApiCountryItem {
   region: string;
   subregion?: string;
   population: number;
+  area?: number;
   languages?: ApiCountryLanguage[];
   currencies?: ApiCountryCurrency[];
   timezones?: string[];
@@ -69,6 +70,7 @@ export interface Country {
   region: string;
   subregion: string | null;
   population: number;
+  area?: number | null;
   languages: string[];
   currencies: CountryCurrency[];
   timezones: string[];
