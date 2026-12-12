@@ -12,9 +12,11 @@ import {
   EmptyState,
   ErrorState,
   LoadingIndicator,
+  OfflineBanner,
   ScreenContainer,
   SearchInput,
 } from '@/components';
+import { selectIsUsingOfflineCache } from '@/features/profile/store/preferencesSlice';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import type { MainTabScreenProps } from '@/navigation/types';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -42,6 +44,7 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
 }) => {
   const dispatch = useAppDispatch();
   const favoriteIds = useAppSelector(selectFavoriteIds);
+  const isUsingOfflineCache = useAppSelector(selectIsUsingOfflineCache);
 
   const [query, setQuery] = useState(route.params?.query ?? '');
   const [selectedRegion, setSelectedRegion] = useState<RegionFilterOption>(
@@ -137,6 +140,13 @@ export const SearchScreen: React.FC<SearchScreenProps> = ({
           containerStyle={styles.searchBar}
           testID="discover-search-input"
         />
+
+        <OfflineBanner
+          visible={isUsingOfflineCache}
+          message="You're offline. Searching cached countries."
+          onRetry={handleRefresh}
+          style={styles.offlineBanner}
+        />
       </View>
 
       <View style={styles.chipsWrapper}>
@@ -230,6 +240,9 @@ const styles = StyleSheet.create({
   },
   searchBar: {
     marginTop: spacing.md,
+  },
+  offlineBanner: {
+    marginTop: spacing.sm,
   },
   chipsWrapper: {
     marginTop: spacing.md,

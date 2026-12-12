@@ -1,4 +1,13 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import {
+  createApi,
+  fetchBaseQuery,
+  FetchBaseQueryError,
+} from '@reduxjs/toolkit/query/react';
+import { setUsingOfflineCache } from '@/features/profile/store/preferencesSlice';
+import {
+  loadOfflineCountries,
+  saveOfflineCountries,
+} from '@/storage/offlineCountriesStorage';
 import {
   ApiCountryItem,
   Country,
@@ -111,15 +120,64 @@ export const countriesApi = createApi({
   keepUnusedDataFor: 300,
   endpoints: (builder) => ({
     getAllCountries: builder.query<Country[], void>({
-      query: () => 'countries',
-      transformResponse: (response: ApiCountryItem[]) =>
-        deduplicateAndSortCountries(Array.isArray(response) ? response : []),
+      async queryFn(_arg, api, _extraOptions, baseQuery) {
+        const result = await baseQuery('countries');
+
+        if (!result.error && Array.isArray(result.data)) {
+          const normalized = deduplicateAndSortCountries(
+            result.data as ApiCountryItem[],
+          );
+          api.dispatch(setUsingOfflineCache(false));
+          // Keep the local cache fresh after every successful online fetch.
+          if (normalized.length > 0) {
+            saveOfflineCountries(normalized).catch(() => {});
+          }
+          return { data: normalized };
+        }
+
+        const cached = await loadOfflineCountries();
+        if (cached.length > 0) {
+          api.dispatch(setUsingOfflineCache(true));
+          return { data: cached };
+        }
+
+        api.dispatch(setUsingOfflineCache(false));
+        return {
+          error: (result.error ?? {
+            status: 'CUSTOM_ERROR',
+            error: 'Unable to load countries.',
+          }) as FetchBaseQueryError,
+        };
+      },
     }),
     getCountryByCode: builder.query<Country, string>({
-      query: (cca3) => `alpha/${encodeURIComponent(cca3)}`,
-      transformResponse: (response: ApiCountryItem | ApiCountryItem[]) => {
-        const record = Array.isArray(response) ? response[0] : response;
-        return normalizeCountry(record);
+      async queryFn(cca3, api, _extraOptions, baseQuery) {
+        const result = await baseQuery(`alpha/${encodeURIComponent(cca3)}`);
+
+        if (!result.error && result.data) {
+          const raw = result.data as ApiCountryItem | ApiCountryItem[];
+          const record = Array.isArray(raw) ? raw[0] : raw;
+          if (record) {
+            api.dispatch(setUsingOfflineCache(false));
+            return { data: normalizeCountry(record) };
+          }
+        }
+
+        const cached = await loadOfflineCountries();
+        const match = cached.find(
+          (country) => country.cca3.toUpperCase() === cca3.toUpperCase(),
+        );
+        if (match) {
+          api.dispatch(setUsingOfflineCache(true));
+          return { data: match };
+        }
+
+        return {
+          error: (result.error ?? {
+            status: 'CUSTOM_ERROR',
+            error: 'Unable to load country details.',
+          }) as FetchBaseQueryError,
+        };
       },
     }),
   }),

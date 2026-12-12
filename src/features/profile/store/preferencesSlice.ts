@@ -22,6 +22,8 @@ export interface PreferencesState extends UserPreferences {
   hydrated: boolean;
   isUpdatingOffline: boolean;
   isUpdatingReminders: boolean;
+  /** True when country screens are currently displaying cached offline data. */
+  isUsingOfflineCache: boolean;
 }
 
 export const initialPreferencesState: PreferencesState = {
@@ -29,6 +31,7 @@ export const initialPreferencesState: PreferencesState = {
   hydrated: false,
   isUpdatingOffline: false,
   isUpdatingReminders: false,
+  isUsingOfflineCache: false,
 };
 
 type StateWithPreferences = { preferences: PreferencesState };
@@ -157,6 +160,9 @@ const preferencesSlice = createSlice({
       state.journalRemindersEnabled = action.payload.enabled;
       state.reminderNotificationId = action.payload.notificationId;
     },
+    setUsingOfflineCache: (state, action: PayloadAction<boolean>) => {
+      state.isUsingOfflineCache = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -204,9 +210,13 @@ export const {
   setDistanceUnit,
   setOfflineState,
   setRemindersState,
+  setUsingOfflineCache,
 } = preferencesSlice.actions;
 
 export const preferencesReducer = preferencesSlice.reducer;
 
 export const selectPreferences = (state: StateWithPreferences) =>
   state.preferences;
+
+export const selectIsUsingOfflineCache = (state: StateWithPreferences) =>
+  state.preferences.isUsingOfflineCache;

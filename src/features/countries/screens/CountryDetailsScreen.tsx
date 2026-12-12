@@ -9,6 +9,7 @@ import {
   EmptyState,
   ErrorState,
   LoadingIndicator,
+  OfflineBanner,
   PrimaryButton,
   ScreenContainer,
   SectionHeader,
@@ -19,6 +20,7 @@ import {
   deleteJournalEntryAndPersist,
   selectJournalEntriesForCountry,
 } from '@/features/journal/store/journalSlice';
+import { selectIsUsingOfflineCache } from '@/features/profile/store/preferencesSlice';
 import type { RootStackScreenProps } from '@/navigation/types';
 import { JournalEntry } from '@/storage/journalStorage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -57,6 +59,7 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
   const dispatch = useAppDispatch();
 
   const isFavorite = useAppSelector((state) => selectIsFavorite(state, cca3));
+  const isUsingOfflineCache = useAppSelector(selectIsUsingOfflineCache);
   const memories = useAppSelector((state) =>
     selectJournalEntriesForCountry(state, cca3),
   );
@@ -242,6 +245,13 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
       <View style={styles.body}>
         <CountryIdentityCard country={country} isFavorite={isFavorite} />
 
+        <OfflineBanner
+          visible={isUsingOfflineCache}
+          message="You're offline. Showing cached country details."
+          onRetry={handleRefresh}
+          style={styles.offlineBanner}
+        />
+
         {/* Country Overview 2-column grid */}
         <View style={styles.section}>
           <SectionHeader title="Country Overview" />
@@ -391,6 +401,9 @@ const styles = StyleSheet.create({
   },
   body: {
     paddingHorizontal: layout.screenPaddingHorizontal,
+  },
+  offlineBanner: {
+    marginTop: spacing.md,
   },
   section: {
     marginTop: spacing.xl,
