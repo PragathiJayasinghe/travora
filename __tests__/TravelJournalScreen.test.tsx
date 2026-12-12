@@ -116,6 +116,13 @@ describe('TravelJournalScreen', () => {
 
     expect(hasText(root, 'Japan Journal')).toBe(true);
     expect(hasText(root, 'No memories yet')).toBe(true);
+    // New Travel Note form is hidden until the user taps the '+' button
+    expect(queryByTestId(root, 'journal-note-input')).toBeNull();
+
+    // Tap '+' to open New Travel Note form
+    await ReactTestRenderer.act(async () => {
+      byTestId(root, 'journal-add-new-button').props.onPress();
+    });
 
     // Type note and optional location
     await ReactTestRenderer.act(async () => {
@@ -165,6 +172,11 @@ describe('TravelJournalScreen', () => {
 
     const { root } = await openJapanJournal();
 
+    // Tap '+' to open New Travel Note form first
+    await ReactTestRenderer.act(async () => {
+      byTestId(root, 'journal-add-new-button').props.onPress();
+    });
+
     await ReactTestRenderer.act(async () => {
       byTestId(root, 'journal-add-photo-button').props.onPress();
     });
@@ -198,6 +210,8 @@ describe('TravelJournalScreen', () => {
 
     expect(hasText(root, '1 entry')).toBe(true);
     expect(hasText(root, 'Original Kyoto note')).toBe(true);
+    // When opening an existing journal, the New Travel Note form is hidden
+    expect(queryByTestId(root, 'journal-note-input')).toBeNull();
 
     // Edit memory
     await ReactTestRenderer.act(async () => {

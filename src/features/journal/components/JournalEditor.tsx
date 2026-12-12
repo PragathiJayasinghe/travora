@@ -117,15 +117,13 @@ export const JournalEditor: React.FC<JournalEditorProps> = ({
           </CaptionText>
         </View>
 
-        {isEditing ? (
-          <TextButton
-            label="Cancel"
-            size="sm"
-            onPress={onCancelEdit}
-            disabled={isSaving}
-            testID="journal-cancel-edit-button"
-          />
-        ) : null}
+        <TextButton
+          label="Cancel"
+          size="sm"
+          onPress={onCancelEdit}
+          disabled={isSaving}
+          testID="journal-cancel-edit-button"
+        />
       </View>
 
       <View style={styles.fields}>
