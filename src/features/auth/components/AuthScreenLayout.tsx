@@ -9,10 +9,9 @@ import {
   AppText,
   BackButton,
   BodyText,
-  Divider,
   ScreenContainer,
 } from '@/components';
-import { layout, spacing } from '@/theme';
+import { layout, radius, shadows, spacing, useAppTheme } from '@/theme';
 import { AuthBrandHeader } from './AuthBrandHeader';
 import { InlineLink } from './InlineLink';
 
@@ -32,8 +31,8 @@ export interface AuthScreenLayoutProps {
 
 /**
  * Shared layout scaffold for Login and Registration screens so both screens
- * maintain identical padding, brand header proportions, typography hierarchy,
- * form rhythm, keyboard dismissal, and bottom navigation styling.
+ * maintain identical padding, centered brand & welcome hierarchy, framed form
+ * card, keyboard dismissal, and bottom navigation styling.
  */
 export const AuthScreenLayout: React.FC<AuthScreenLayoutProps> = ({
   title,
@@ -48,6 +47,8 @@ export const AuthScreenLayout: React.FC<AuthScreenLayoutProps> = ({
   testID,
   children,
 }) => {
+  const { colors } = useAppTheme();
+
   return (
     <ScreenContainer
       scrollable
@@ -61,37 +62,58 @@ export const AuthScreenLayout: React.FC<AuthScreenLayoutProps> = ({
         accessible={false}
       >
         <View style={styles.inner}>
-          <View style={styles.headerRow}>
-            <View style={styles.headerSideSlot}>
-              {showBackButton && onBackPress ? (
-                <BackButton
-                  onPress={onBackPress}
-                  accessibilityLabel="Back to Sign In"
-                  style={styles.backButton}
-                />
-              ) : null}
+          {showBackButton && onBackPress ? (
+            <View style={styles.topBar}>
+              <BackButton
+                onPress={onBackPress}
+                accessibilityLabel="Back to Sign In"
+                style={styles.backButton}
+              />
             </View>
-            <View style={styles.headerCenterSlot}>
+          ) : null}
+
+          <View
+            style={[
+              styles.mainBody,
+              !showBackButton && styles.mainBodyCentered,
+            ]}
+          >
+            <View style={styles.hero}>
               <AuthBrandHeader />
+              <AppText
+                variant="h1"
+                align="center"
+                accessibilityRole="header"
+                style={styles.title}
+              >
+                {title}
+              </AppText>
+              <BodyText
+                small
+                align="center"
+                color="textSecondary"
+                style={styles.description}
+              >
+                {description}
+              </BodyText>
             </View>
-            <View style={styles.headerSideSlot} />
-          </View>
 
-          <View style={styles.welcome}>
-            <AppText variant="display" accessibilityRole="header">
-              {title}
-            </AppText>
-            <BodyText style={styles.description}>{description}</BodyText>
-          </View>
+            <View
+              style={[
+                styles.formCard,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              {children}
+            </View>
 
-          <View style={styles.form}>{children}</View>
-
-          <View style={styles.spacer} />
-
-          <View style={styles.footer}>
-            <Divider spacingSize="lg" />
             <View style={styles.footerRow}>
-              <BodyText small>{footerPrompt} </BodyText>
+              <BodyText small color="textSecondary">
+                {footerPrompt}
+              </BodyText>
               <InlineLink
                 label={footerActionLabel}
                 onPress={onFooterActionPress}
@@ -108,51 +130,59 @@ export const AuthScreenLayout: React.FC<AuthScreenLayoutProps> = ({
 
 const styles = StyleSheet.create({
   content: {
-    paddingTop: spacing.lg,
-    paddingHorizontal: spacing.xl,
+    flexGrow: 1,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xl,
+    paddingHorizontal: spacing.lg,
   },
   inner: {
     flexGrow: 1,
   },
-  headerRow: {
+  topBar: {
+    height: layout.minTouchTarget,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  headerSideSlot: {
-    width: layout.minTouchTarget,
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-  },
-  headerCenterSlot: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    marginBottom: spacing.xs,
   },
   backButton: {
     marginLeft: -spacing.sm,
   },
-  welcome: {
-    marginTop: spacing.xl,
+  mainBody: {
+    flexGrow: 1,
+    width: '100%',
+    maxWidth: 440,
+    alignSelf: 'center',
+  },
+  mainBodyCentered: {
+    justifyContent: 'center',
+    paddingVertical: spacing.lg,
+  },
+  hero: {
+    alignItems: 'center',
+    marginBottom: spacing.xl,
+  },
+  title: {
+    marginTop: spacing.lg,
   },
   description: {
-    marginTop: spacing.sm,
+    marginTop: spacing.xs + 2,
+    maxWidth: 320,
+    lineHeight: 20,
   },
-  form: {
-    marginTop: spacing.xl,
+  formCard: {
+    borderWidth: 1,
+    borderRadius: radius.xl,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xl,
     gap: spacing.lg,
-  },
-  spacer: {
-    flexGrow: 1,
-    minHeight: spacing.xl,
-  },
-  footer: {
-    paddingBottom: spacing.sm,
+    ...shadows.sm,
   },
   footerRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: spacing.xs,
+    marginTop: spacing.xl,
   },
 });

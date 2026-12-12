@@ -97,7 +97,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
   return (
     <AuthScreenLayout
       title="Welcome back!"
-      description="Sign in to continue exploring the world and access your saved destinations and personal travel journal."
+      description="Sign in to explore destinations and access your personal travel journal."
       footerPrompt="New to Travora?"
       footerActionLabel="Create an account"
       onFooterActionPress={handleCreateAccount}
@@ -124,7 +124,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
         value={values.identifier}
         onChangeText={handleChange('identifier')}
         error={fieldErrors.identifier}
-        helperText="Use your Travora username or the email linked to your account."
         keyboardType="email-address"
         autoCapitalize="none"
         autoCorrect={false}

@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { AppText } from '@/components';
-import { colors, radius, spacing } from '@/theme';
+import { radius, spacing, useAppTheme } from '@/theme';
 
 export type StatusBannerVariant = 'error' | 'success';
 
@@ -18,6 +18,8 @@ export const FormStatusBanner: React.FC<FormStatusBannerProps> = ({
   variant = 'error',
   testID,
 }) => {
+  const { colors } = useAppTheme();
+
   if (!message) {
     return null;
   }
@@ -30,7 +32,15 @@ export const FormStatusBanner: React.FC<FormStatusBannerProps> = ({
       accessibilityLiveRegion="polite"
       style={[
         styles.container,
-        isSuccess ? styles.successContainer : styles.errorContainer,
+        isSuccess
+          ? {
+              backgroundColor: colors.successSoft,
+              borderColor: colors.accent,
+            }
+          : {
+              backgroundColor: colors.errorSoft,
+              borderColor: colors.errorBorder,
+            },
       ]}
       testID={testID}
     >
@@ -59,14 +69,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
-  },
-  errorContainer: {
-    backgroundColor: colors.errorSoft,
-    borderColor: colors.errorBorder,
-  },
-  successContainer: {
-    backgroundColor: colors.successSoft,
-    borderColor: colors.accent,
   },
   icon: {
     marginRight: spacing.sm,
