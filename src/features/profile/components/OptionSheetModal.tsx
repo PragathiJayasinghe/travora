@@ -2,7 +2,7 @@ import React from 'react';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { AppText, CaptionText, Divider } from '@/components';
-import { colors, layout, radius, shadows, spacing } from '@/theme';
+import { layout, radius, shadows, spacing, useAppTheme } from '@/theme';
 
 export interface SheetOption<T extends string> {
   value: T;
@@ -31,6 +31,7 @@ export function OptionSheetModal<T extends string>({
   onClose,
   testID,
 }: OptionSheetModalProps<T>): React.ReactElement {
+  const { colors } = useAppTheme();
   return (
     <Modal
       visible={visible}
@@ -38,7 +39,10 @@ export function OptionSheetModal<T extends string>({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <View style={styles.backdrop} testID={testID}>
+      <View
+        style={[styles.backdrop, { backgroundColor: colors.overlay }]}
+        testID={testID}
+      >
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={onClose}
@@ -46,7 +50,7 @@ export function OptionSheetModal<T extends string>({
           accessibilityLabel={`Close ${title}`}
         />
 
-        <View style={styles.sheet}>
+        <View style={[styles.sheet, { backgroundColor: colors.surface }]}>
           <View style={styles.header}>
             <AppText variant="h3" color="textPrimary">
               {title}
@@ -108,12 +112,10 @@ export function OptionSheetModal<T extends string>({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: colors.overlay,
     justifyContent: 'flex-end',
     padding: spacing.lg,
   },
   sheet: {
-    backgroundColor: colors.surface,
     borderRadius: radius.xl,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,

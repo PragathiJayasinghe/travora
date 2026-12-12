@@ -6,7 +6,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { colors, ColorToken, spacing } from '@/theme';
+import { ColorToken, spacing, useAppTheme } from '@/theme';
 import { BodyText } from './AppText';
 
 export interface LoadingIndicatorProps {
@@ -24,13 +24,16 @@ export const LoadingIndicator: React.FC<LoadingIndicatorProps> = ({
   fullScreen = false,
   style,
 }) => {
+  const { colors } = useAppTheme();
   return (
     <View
       accessibilityRole="progressbar"
       accessibilityLabel={message ?? 'Loading'}
       style={[
         styles.container,
-        fullScreen ? styles.fullScreen : undefined,
+        fullScreen
+          ? [styles.fullScreen, { backgroundColor: colors.background }]
+          : undefined,
         style,
       ]}
     >
@@ -53,7 +56,6 @@ const styles = StyleSheet.create({
   },
   fullScreen: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   message: {
     marginTop: spacing.md,

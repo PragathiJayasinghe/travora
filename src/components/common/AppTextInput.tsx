@@ -11,12 +11,12 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import {
-  colors,
   fontFamilies,
   layout,
   radius,
   spacing,
   typography,
+  useAppTheme,
 } from '@/theme';
 import { AppText, CaptionText } from './AppText';
 
@@ -59,6 +59,7 @@ export const AppTextInput: React.FC<AppTextInputProps> = ({
   onBlur,
   ...rest
 }) => {
+  const { colors } = useAppTheme();
   const [isFocused, setIsFocused] = useState(false);
   const isEditable = !disabled && editable;
   const hasError = Boolean(error);
@@ -125,7 +126,7 @@ export const AppTextInput: React.FC<AppTextInputProps> = ({
           }}
           style={[
             styles.input,
-            !isEditable ? styles.inputDisabled : undefined,
+            { color: isEditable ? colors.textPrimary : colors.disabledText },
             style,
           ]}
           {...rest}
@@ -209,12 +210,8 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     ...typography.body,
-    color: colors.textPrimary,
     paddingVertical: spacing.sm,
     includeFontPadding: false,
-  },
-  inputDisabled: {
-    color: colors.disabledText,
   },
   trailingIcon: {
     marginLeft: spacing.sm,

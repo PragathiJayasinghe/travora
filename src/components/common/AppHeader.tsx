@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
-import { colors, layout, spacing } from '@/theme';
+import { layout, spacing, useAppTheme } from '@/theme';
 import { AppText, CaptionText } from './AppText';
 import { BackButton } from '../navigation/BackButton';
 
@@ -27,6 +27,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   bordered = false,
   style,
 }) => {
+  const { colors } = useAppTheme();
   const leftContent =
     leftAccessory ??
     (showBackButton && onBackPress ? (
@@ -37,7 +38,10 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     <View
       style={[
         styles.container,
-        bordered ? styles.bordered : undefined,
+        { backgroundColor: colors.background },
+        bordered
+          ? [styles.bordered, { borderBottomColor: colors.border }]
+          : undefined,
         style,
       ]}
     >
@@ -82,11 +86,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: layout.screenPaddingHorizontal,
     paddingVertical: spacing.xs,
-    backgroundColor: colors.background,
   },
   bordered: {
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
   },
   sideSlot: {
     minWidth: layout.minTouchTarget,

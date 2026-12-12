@@ -24,6 +24,7 @@ export async function loadUserPreferences(): Promise<UserPreferences> {
         data.profileAvatarUri.length > 0
           ? data.profileAvatarUri
           : null,
+      darkMode: Boolean(data.darkMode),
       offlineCountriesEnabled: Boolean(data.offlineCountriesEnabled),
       offlineCountriesCount:
         typeof data.offlineCountriesCount === 'number'

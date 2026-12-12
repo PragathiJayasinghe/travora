@@ -1,10 +1,10 @@
 import React from 'react';
 import { StyleSheet, Text, TextProps, TextStyle } from 'react-native';
 import {
-  colors,
   ColorToken,
   typography,
   TypographyVariant,
+  useAppTheme,
 } from '@/theme';
 
 export interface AppTextProps extends TextProps {
@@ -22,6 +22,7 @@ export const AppText: React.FC<AppTextProps> = ({
   children,
   ...rest
 }) => {
+  const { colors } = useAppTheme();
   return (
     <Text
       style={[

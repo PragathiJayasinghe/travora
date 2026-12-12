@@ -9,7 +9,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { colors, ColorToken, layout, radius, shadows } from '@/theme';
+import { ColorToken, layout, radius, shadows, useAppTheme } from '@/theme';
 
 type FeatherIconName = ComponentProps<typeof Feather>['name'];
 
@@ -53,6 +53,7 @@ export const IconButton: React.FC<IconButtonProps> = ({
   style,
   ...rest
 }) => {
+  const { colors } = useAppTheme();
   const isDisabled = disabled || loading;
   const sizeSpec = SIZE_CONFIG[size];
 

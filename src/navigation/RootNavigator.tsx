@@ -27,7 +27,7 @@ import {
   setOnboardingCompleted,
 } from '@/storage/onboardingStorage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { colors } from '@/theme';
+import { useAppTheme } from '@/theme';
 import { MainTabs } from './MainTabs';
 import type { RootStackParamList, RootStackScreenProps } from './types';
 
@@ -39,6 +39,7 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
  */
 export const RootNavigator: React.FC = () => {
   const dispatch = useAppDispatch();
+  const { colors } = useAppTheme();
   const { isAuthenticated, isRestoring } = useAppSelector(selectAuth);
   const [onboardingDone, setOnboardingDone] = useState<boolean | null>(null);
   const [pendingJournalRecovery, setPendingJournalRecovery] = useState<{

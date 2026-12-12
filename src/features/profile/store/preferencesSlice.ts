@@ -44,6 +44,7 @@ function extractPreferences(state: PreferencesState): UserPreferences {
   return {
     homeRegion: state.homeRegion,
     profileAvatarUri: state.profileAvatarUri,
+    darkMode: state.darkMode,
     offlineCountriesEnabled: state.offlineCountriesEnabled,
     offlineCountriesCount: state.offlineCountriesCount,
     journalRemindersEnabled: state.journalRemindersEnabled,
@@ -94,6 +95,15 @@ export const updateProfileAvatar = createAsyncThunk<
     }
   },
 );
+
+export const updateDarkMode = createAsyncThunk<
+  void,
+  boolean,
+  { state: StateWithPreferences }
+>('preferences/updateDarkMode', async (enabled, { dispatch, getState }) => {
+  dispatch(setDarkMode(enabled));
+  await saveUserPreferences(extractPreferences(getState().preferences));
+});
 
 export const updateDistanceUnit = createAsyncThunk<
   void,
@@ -180,6 +190,9 @@ const preferencesSlice = createSlice({
     setProfileAvatarUri: (state, action: PayloadAction<string | null>) => {
       state.profileAvatarUri = action.payload;
     },
+    setDarkMode: (state, action: PayloadAction<boolean>) => {
+      state.darkMode = action.payload;
+    },
     setDistanceUnit: (state, action: PayloadAction<DistanceUnit>) => {
       state.distanceUnit = action.payload;
     },
@@ -206,6 +219,7 @@ const preferencesSlice = createSlice({
       .addCase(hydratePreferences.fulfilled, (state, action) => {
         state.homeRegion = action.payload.homeRegion;
         state.profileAvatarUri = action.payload.profileAvatarUri;
+        state.darkMode = action.payload.darkMode;
         state.offlineCountriesEnabled = action.payload.offlineCountriesEnabled;
         state.offlineCountriesCount = action.payload.offlineCountriesCount;
         state.journalRemindersEnabled = action.payload.journalRemindersEnabled;
@@ -246,6 +260,7 @@ const preferencesSlice = createSlice({
 export const {
   setHomeRegion,
   setProfileAvatarUri,
+  setDarkMode,
   setDistanceUnit,
   setOfflineState,
   setRemindersState,
@@ -259,6 +274,9 @@ export const selectPreferences = (state: StateWithPreferences) =>
 
 export const selectProfileAvatarUri = (state: StateWithPreferences) =>
   state.preferences.profileAvatarUri;
+
+export const selectDarkMode = (state: StateWithPreferences) =>
+  state.preferences.darkMode;
 
 export const selectIsUsingOfflineCache = (state: StateWithPreferences) =>
   state.preferences.isUsingOfflineCache;

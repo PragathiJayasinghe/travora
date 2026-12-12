@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { AppText, CaptionText } from '@/components';
-import { colors, fontFamilies, layout, radius, spacing } from '@/theme';
+import { fontFamilies, layout, radius, spacing, useAppTheme } from '@/theme';
 
 type FeatherIconName = ComponentProps<typeof Feather>['name'];
 
@@ -28,36 +28,41 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({
   valueLabel,
   onPress,
   testID,
-}) => (
-  <Pressable
-    onPress={onPress}
-    accessibilityRole="button"
-    accessibilityLabel={valueLabel ? `${title}, ${valueLabel}` : title}
-    testID={testID}
-    style={({ pressed }) => [
-      styles.row,
-      pressed ? styles.pressed : undefined,
-    ]}
-  >
-    <View style={styles.iconBadge}>
-      <Feather name={icon} size={18} color={colors.primary} />
-    </View>
-    <View style={styles.textBlock}>
-      <AppText variant="body" color="textPrimary" style={styles.title}>
-        {title}
-      </AppText>
-      <CaptionText color="textSecondary">{description}</CaptionText>
-    </View>
-    <View style={styles.rightValue}>
-      {valueLabel ? (
-        <CaptionText color="primary" style={styles.valueText}>
-          {valueLabel}
-        </CaptionText>
-      ) : null}
-      <Feather name="chevron-right" size={18} color={colors.textSecondary} />
-    </View>
-  </Pressable>
-);
+}) => {
+  const { colors } = useAppTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={valueLabel ? `${title}, ${valueLabel}` : title}
+      testID={testID}
+      style={({ pressed }) => [
+        styles.row,
+        pressed ? styles.pressed : undefined,
+      ]}
+    >
+      <View
+        style={[styles.iconBadge, { backgroundColor: colors.primarySoft }]}
+      >
+        <Feather name={icon} size={18} color={colors.primary} />
+      </View>
+      <View style={styles.textBlock}>
+        <AppText variant="body" color="textPrimary" style={styles.title}>
+          {title}
+        </AppText>
+        <CaptionText color="textSecondary">{description}</CaptionText>
+      </View>
+      <View style={styles.rightValue}>
+        {valueLabel ? (
+          <CaptionText color="primary" style={styles.valueText}>
+            {valueLabel}
+          </CaptionText>
+        ) : null}
+        <Feather name="chevron-right" size={18} color={colors.textSecondary} />
+      </View>
+    </Pressable>
+  );
+};
 
 export interface SettingsToggleProps {
   icon: FeatherIconName;
@@ -79,34 +84,39 @@ export const SettingsToggle: React.FC<SettingsToggleProps> = ({
   disabled = false,
   onValueChange,
   testID,
-}) => (
-  <View style={styles.row}>
-    <View style={styles.iconBadge}>
-      <Feather name={icon} size={18} color={colors.primary} />
+}) => {
+  const { colors } = useAppTheme();
+  return (
+    <View style={styles.row}>
+      <View
+        style={[styles.iconBadge, { backgroundColor: colors.primarySoft }]}
+      >
+        <Feather name={icon} size={18} color={colors.primary} />
+      </View>
+      <View style={styles.textBlock}>
+        <AppText variant="body" color="textPrimary" style={styles.title}>
+          {title}
+        </AppText>
+        <CaptionText color="textSecondary">{description}</CaptionText>
+      </View>
+      <View style={styles.controlSlot}>
+        {loading ? (
+          <ActivityIndicator size="small" color={colors.primary} />
+        ) : (
+          <Switch
+            value={value}
+            onValueChange={onValueChange}
+            disabled={disabled}
+            trackColor={{ false: colors.border, true: colors.secondary }}
+            thumbColor={value ? colors.primary : colors.surface}
+            accessibilityLabel={title}
+            testID={testID}
+          />
+        )}
+      </View>
     </View>
-    <View style={styles.textBlock}>
-      <AppText variant="body" color="textPrimary" style={styles.title}>
-        {title}
-      </AppText>
-      <CaptionText color="textSecondary">{description}</CaptionText>
-    </View>
-    <View style={styles.controlSlot}>
-      {loading ? (
-        <ActivityIndicator size="small" color={colors.primary} />
-      ) : (
-        <Switch
-          value={value}
-          onValueChange={onValueChange}
-          disabled={disabled}
-          trackColor={{ false: colors.border, true: colors.secondary }}
-          thumbColor={value ? colors.primary : colors.surface}
-          accessibilityLabel={title}
-          testID={testID}
-        />
-      )}
-    </View>
-  </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   row: {
@@ -119,7 +129,6 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: radius.md,
-    backgroundColor: colors.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: spacing.md,

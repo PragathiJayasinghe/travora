@@ -30,6 +30,7 @@ import {
   enableOfflineCountryData,
   selectPreferences,
   setJournalRemindersPreference,
+  updateDarkMode,
   updateDistanceUnit,
   updateHomeRegion,
 } from '../store/preferencesSlice';
@@ -164,6 +165,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
   const handleSelectDistanceUnit = useCallback(
     (unit: DistanceUnit) => {
       dispatch(updateDistanceUnit(unit));
+    },
+    [dispatch],
+  );
+
+  const handleToggleDarkMode = useCallback(
+    (enabled: boolean) => {
+      dispatch(updateDarkMode(enabled));
     },
     [dispatch],
   );
@@ -317,6 +325,15 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
       <View style={styles.section}>
         <SectionHeader title="Application Settings" />
         <AppCard padding="lg" borderRadiusSize="xl" shadow="sm">
+          <SettingsToggle
+            icon="moon"
+            title="Dark mode"
+            description="Switch between light and dark appearance."
+            value={preferences.darkMode}
+            onValueChange={handleToggleDarkMode}
+            testID="settings-dark-mode-toggle"
+          />
+          <Divider />
           <SettingsToggle
             icon="download-cloud"
             title="Offline country data"

@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { colors, radius, spacing } from '@/theme';
+import { radius, spacing, useAppTheme } from '@/theme';
 import { AppText } from './AppText';
 import { TextButton } from './AppButton';
 
@@ -20,6 +20,7 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({
   onRetry,
   style,
 }) => {
+  const { colors } = useAppTheme();
   if (!visible) {
     return null;
   }
@@ -28,7 +29,14 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({
     <View
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
-      style={[styles.container, style]}
+      style={[
+        styles.container,
+        {
+          backgroundColor: colors.warningSoft,
+          borderColor: colors.warningBorder,
+        },
+        style,
+      ]}
     >
       <View style={styles.content}>
         <Feather
@@ -59,9 +67,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: colors.warningSoft,
     borderWidth: 1,
-    borderColor: colors.warningBorder,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
