@@ -14,6 +14,7 @@ import { colors, radius, spacing } from '@/theme';
 export interface JournalPhotoPickerProps {
   photoUri: string | null;
   disabled?: boolean;
+  onBeforePick?: () => Promise<void> | void;
   onChangePhoto: (uri: string | null) => void;
 }
 
@@ -25,6 +26,7 @@ interface PermissionNotice {
 export const JournalPhotoPicker: React.FC<JournalPhotoPickerProps> = ({
   photoUri,
   disabled = false,
+  onBeforePick,
   onChangePhoto,
 }) => {
   const [showSourceOptions, setShowSourceOptions] = useState(false);
@@ -46,11 +48,12 @@ export const JournalPhotoPicker: React.FC<JournalPhotoPickerProps> = ({
       return;
     }
 
+    await onBeforePick?.();
+
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [16, 10],
-      quality: 0.8,
+      allowsEditing: false,
+      quality: 0.7,
     });
 
     if (!result.canceled && result.assets[0]?.uri) {
@@ -58,7 +61,7 @@ export const JournalPhotoPicker: React.FC<JournalPhotoPickerProps> = ({
       onChangePhoto(result.assets[0].uri);
       setShowSourceOptions(false);
     }
-  }, [onChangePhoto]);
+  }, [onBeforePick, onChangePhoto]);
 
   const handleCapturePhoto = useCallback(async () => {
     setPermissionNotice(null);
@@ -73,10 +76,11 @@ export const JournalPhotoPicker: React.FC<JournalPhotoPickerProps> = ({
       return;
     }
 
+    await onBeforePick?.();
+
     const result = await ImagePicker.launchCameraAsync({
-      allowsEditing: true,
-      aspect: [16, 10],
-      quality: 0.8,
+      allowsEditing: false,
+      quality: 0.7,
     });
 
     if (!result.canceled && result.assets[0]?.uri) {
@@ -84,7 +88,7 @@ export const JournalPhotoPicker: React.FC<JournalPhotoPickerProps> = ({
       onChangePhoto(result.assets[0].uri);
       setShowSourceOptions(false);
     }
-  }, [onChangePhoto]);
+  }, [onBeforePick, onChangePhoto]);
 
   const handleRemovePhoto = useCallback(() => {
     onChangePhoto(null);

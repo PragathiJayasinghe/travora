@@ -52,6 +52,7 @@ jest.mock('expo-image-picker', () => ({
   launchCameraAsync: jest.fn(() =>
     Promise.resolve({ canceled: true, assets: [] }),
   ),
+  getPendingResultAsync: jest.fn(() => Promise.resolve([])),
 }));
 
 jest.mock('expo-file-system', () => {

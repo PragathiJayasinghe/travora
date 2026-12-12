@@ -1,4 +1,13 @@
 export { TravelJournalScreen } from './screens/TravelJournalScreen';
+export { AllJournalsScreen } from './screens/AllJournalsScreen';
+export {
+  buildCountryJournalSummaries,
+  getJournalTotals,
+} from './selectors/journalSelectors';
+export type {
+  CountryJournalSummary,
+  JournalTotals,
+} from './selectors/journalSelectors';
 export {
   journalReducer,
   hydrateJournal,

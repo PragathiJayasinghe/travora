@@ -14,6 +14,12 @@ import {
 import { useGetCountryByCodeQuery } from '@/features/countries/api/countriesApi';
 import { selectIsFavorite } from '@/features/countries/store/favoritesSlice';
 import type { RootStackScreenProps } from '@/navigation/types';
+import {
+  clearJournalDraft,
+  JournalDraft,
+  loadJournalDraft,
+  saveJournalDraft,
+} from '@/storage/journalDraftStorage';
 import { JournalEntry } from '@/storage/journalStorage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { colors, layout, radius, spacing } from '@/theme';
@@ -38,7 +44,7 @@ export const TravelJournalScreen: React.FC<TravelJournalScreenProps> = ({
   route,
   navigation,
 }) => {
-  const { cca3, editEntryId } = route.params;
+  const { cca3, editEntryId, recoveredPhotoUri } = route.params;
   const dispatch = useAppDispatch();
 
   const isFavorite = useAppSelector((state) => selectIsFavorite(state, cca3));
@@ -49,6 +55,11 @@ export const TravelJournalScreen: React.FC<TravelJournalScreenProps> = ({
   const journalError = useAppSelector(selectJournalError);
 
   const [editingEntry, setEditingEntry] = useState<JournalEntry | null>(null);
+  const [recoveredDraft, setRecoveredDraft] = useState<{
+    note: string;
+    location: string;
+    photoUri: string;
+  } | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   // Pre-populate the editor when navigated from Country Details in edit mode.
@@ -62,6 +73,35 @@ export const TravelJournalScreen: React.FC<TravelJournalScreenProps> = ({
     }
   }, [editEntryId, entries]);
 
+  // Restore draft + photo if Android restarted Expo Go during image picking.
+  useEffect(() => {
+    if (!recoveredPhotoUri) {
+      return;
+    }
+    loadJournalDraft().then((draft) => {
+      setRecoveredDraft({
+        note: draft?.cca3 === cca3 ? draft.note : '',
+        location: draft?.cca3 === cca3 ? draft.location : '',
+        photoUri: recoveredPhotoUri,
+      });
+      clearJournalDraft();
+    });
+  }, [cca3, recoveredPhotoUri]);
+
+  const handleBeforePickPhoto = useCallback(
+    async (
+      draft: Pick<JournalDraft, 'note' | 'location' | 'editingEntryId'>,
+    ) => {
+      await saveJournalDraft({
+        cca3,
+        note: draft.note,
+        location: draft.location,
+        editingEntryId: draft.editingEntryId,
+      });
+    },
+    [cca3],
+  );
+
   const {
     data: country,
     isLoading,
@@ -70,7 +110,11 @@ export const TravelJournalScreen: React.FC<TravelJournalScreenProps> = ({
   } = useGetCountryByCodeQuery(cca3);
 
   const handleBack = useCallback(() => {
-    navigation.goBack();
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      navigation.replace('MainTabs');
+    }
   }, [navigation]);
 
   const handleSubmitEntry = useCallback(
@@ -91,6 +135,8 @@ export const TravelJournalScreen: React.FC<TravelJournalScreenProps> = ({
 
       if (saveJournalEntryAndPersist.fulfilled.match(result)) {
         setEditingEntry(null);
+        setRecoveredDraft(null);
+        clearJournalDraft();
         setSuccessMessage(
           isUpdate
             ? 'Travel memory updated.'
@@ -257,7 +303,9 @@ export const TravelJournalScreen: React.FC<TravelJournalScreenProps> = ({
 
         <JournalEditor
           editingEntry={editingEntry}
+          recoveredDraft={recoveredDraft}
           isSaving={isSaving}
+          onBeforePickPhoto={handleBeforePickPhoto}
           onSubmit={handleSubmitEntry}
           onCancelEdit={handleCancelEdit}
         />

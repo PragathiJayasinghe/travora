@@ -17,6 +17,7 @@ import {
   RegionName,
 } from '@/features/countries/types/country.types';
 import { selectJournalEntriesByCountry } from '@/features/journal/store/journalSlice';
+import type { MainTabScreenProps } from '@/navigation/types';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { colors, radius, spacing } from '@/theme';
 import { LogoutButton } from '../components/LogoutButton';
@@ -54,7 +55,9 @@ const HOME_REGION_OPTIONS: readonly SheetOption<HomeRegionOption>[] = [
   ...EXPLORE_REGIONS.map((region) => ({ value: region, label: region })),
 ];
 
-export const ProfileScreen: React.FC = () => {
+type ProfileScreenProps = MainTabScreenProps<'Profile'>;
+
+export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
   const dispatch = useAppDispatch();
   const user = useAppSelector(selectCurrentUser);
   const favoriteIds = useAppSelector(selectFavoriteIds);
@@ -172,6 +175,10 @@ export const ProfileScreen: React.FC = () => {
     [dispatch],
   );
 
+  const handleOpenAllJournals = useCallback(() => {
+    navigation.getParent()?.navigate('AllJournals');
+  }, [navigation]);
+
   const handleLogoutPress = useCallback(() => {
     Alert.alert(
       'Log Out?',
@@ -284,6 +291,19 @@ export const ProfileScreen: React.FC = () => {
             value={preferences.homeRegion ?? 'Not set'}
             onPress={() => setShowRegionSheet(true)}
             testID="profile-home-region-row"
+          />
+          <Divider />
+          <SettingsRow
+            icon="book-open"
+            title="My Travel Journals"
+            description="Browse all your saved travel notes and photos."
+            valueLabel={
+              totalJournalNotes === 1
+                ? '1 note'
+                : `${totalJournalNotes} notes`
+            }
+            onPress={handleOpenAllJournals}
+            testID="profile-all-journals-row"
           />
         </AppCard>
       </View>

@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Platform } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { LoadingIndicator } from '@/components';
 import {
@@ -11,9 +13,14 @@ import {
 import { CountryDetailsScreen } from '@/features/countries/screens/CountryDetailsScreen';
 import { hydrateFavorites } from '@/features/countries/store/favoritesSlice';
 import { hydrateJournal } from '@/features/journal/store/journalSlice';
+import { AllJournalsScreen } from '@/features/journal/screens/AllJournalsScreen';
 import { TravelJournalScreen } from '@/features/journal/screens/TravelJournalScreen';
 import { hydratePreferences } from '@/features/profile/store/preferencesSlice';
 import { OnboardingScreen } from '@/features/onboarding';
+import {
+  clearJournalDraft,
+  loadJournalDraft,
+} from '@/storage/journalDraftStorage';
 import {
   hasCompletedOnboarding,
   setOnboardingCompleted,
@@ -33,6 +40,14 @@ export const RootNavigator: React.FC = () => {
   const dispatch = useAppDispatch();
   const { isAuthenticated, isRestoring } = useAppSelector(selectAuth);
   const [onboardingDone, setOnboardingDone] = useState<boolean | null>(null);
+  const [pendingJournalRecovery, setPendingJournalRecovery] = useState<{
+    cca3: string;
+    editEntryId?: string;
+    recoveredPhotoUri: string;
+  } | null>(null);
+  const [checkedPendingImage, setCheckedPendingImage] = useState(
+    Platform.OS !== 'android',
+  );
 
   useEffect(() => {
     let isMounted = true;
@@ -45,6 +60,43 @@ export const RootNavigator: React.FC = () => {
     dispatch(hydrateFavorites());
     dispatch(hydrateJournal());
     dispatch(hydratePreferences());
+
+    // Recover picked photo if Android killed Expo Go while Gallery/Camera was open.
+    if (Platform.OS === 'android') {
+      Promise.all([
+        ImagePicker.getPendingResultAsync().catch(() => []),
+        loadJournalDraft(),
+      ])
+        .then(([pending, draft]) => {
+          if (!isMounted) {
+            return;
+          }
+          const firstResult = Array.isArray(pending) ? pending[0] : pending;
+          const recoveredUri =
+            firstResult &&
+            'canceled' in firstResult &&
+            !firstResult.canceled &&
+            firstResult.assets?.[0]?.uri
+              ? firstResult.assets[0].uri
+              : null;
+
+          if (recoveredUri && draft?.cca3) {
+            setPendingJournalRecovery({
+              cca3: draft.cca3,
+              editEntryId: draft.editingEntryId,
+              recoveredPhotoUri: recoveredUri,
+            });
+          } else if (draft) {
+            clearJournalDraft();
+          }
+        })
+        .finally(() => {
+          if (isMounted) {
+            setCheckedPendingImage(true);
+          }
+        });
+    }
+
     return () => {
       isMounted = false;
     };
@@ -63,12 +115,14 @@ export const RootNavigator: React.FC = () => {
     [],
   );
 
-  if (onboardingDone === null || isRestoring) {
+  if (onboardingDone === null || isRestoring || !checkedPendingImage) {
     return <LoadingIndicator fullScreen message="Preparing Travora..." />;
   }
 
   const initialRouteName: keyof RootStackParamList = isAuthenticated
-    ? 'MainTabs'
+    ? pendingJournalRecovery
+      ? 'TravelJournal'
+      : 'MainTabs'
     : onboardingDone
       ? 'Login'
       : 'Onboarding';
@@ -89,9 +143,11 @@ export const RootNavigator: React.FC = () => {
             name="CountryDetails"
             component={CountryDetailsScreen}
           />
+          <Stack.Screen name="AllJournals" component={AllJournalsScreen} />
           <Stack.Screen
             name="TravelJournal"
             component={TravelJournalScreen}
+            initialParams={pendingJournalRecovery ?? undefined}
           />
         </>
       ) : (

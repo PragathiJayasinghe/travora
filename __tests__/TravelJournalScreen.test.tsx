@@ -5,7 +5,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
 import * as SecureStore from 'expo-secure-store';
 import App from '../App';
-import { createAppStore } from '@/store';
+import { countriesApi } from '@/features/countries/api/countriesApi';
+import { AppStore, createAppStore } from '@/store';
 import { JournalEntriesByCountry } from '@/storage/journalStorage';
 import {
   byTestId,
@@ -23,6 +24,7 @@ const mockedImagePicker = ImagePicker as jest.Mocked<typeof ImagePicker>;
 const fetchMock = jest.fn();
 
 let tree: ReactTestRenderer.ReactTestRenderer | undefined;
+let activeStore: AppStore | undefined;
 
 async function openJapanJournal(persistedJournal?: JournalEntriesByCountry) {
   mockedAsyncStorage.getItem.mockImplementation((key: string) => {
@@ -56,6 +58,7 @@ async function openJapanJournal(persistedJournal?: JournalEntriesByCountry) {
   });
 
   const store = createAppStore();
+  activeStore = store;
   await ReactTestRenderer.act(async () => {
     tree = ReactTestRenderer.create(<App store={store} />);
   });
@@ -92,6 +95,11 @@ afterEach(async () => {
     await ReactTestRenderer.act(async () => tree?.unmount());
     tree = undefined;
   }
+  if (activeStore) {
+    activeStore.dispatch(countriesApi.util.resetApiState());
+    activeStore = undefined;
+  }
+  await flush(1);
 });
 
 describe('TravelJournalScreen', () => {
