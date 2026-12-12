@@ -40,7 +40,7 @@ function buildFactualSummary(country: Country): string {
 export const ExploreFeaturedCard: React.FC<ExploreFeaturedCardProps> = ({
   country,
   imageSource,
-  badge = "Editor's Pick",
+  badge,
   isFavorite,
   onToggleFavorite,
   onPress,
@@ -96,9 +96,13 @@ export const ExploreFeaturedCard: React.FC<ExploreFeaturedCardProps> = ({
           <View style={[StyleSheet.absoluteFill, styles.scrim]} />
 
           <View style={styles.topRow}>
-            <View style={styles.badge}>
-              <CaptionText color="textOnPrimary">{badge}</CaptionText>
-            </View>
+            {badge ? (
+              <View style={styles.badge}>
+                <CaptionText color="textOnPrimary">{badge}</CaptionText>
+              </View>
+            ) : (
+              <View />
+            )}
           </View>
 
           <View style={styles.bottomRow}>
@@ -132,7 +136,7 @@ export const ExploreFeaturedCard: React.FC<ExploreFeaturedCardProps> = ({
               <Feather
                 name="arrow-up-right"
                 size={20}
-                color={colors.textOnPrimary}
+                color={colors.textPrimary}
               />
             </View>
           </View>
@@ -233,7 +237,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: radius.full,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.whiteAlpha92,
     alignItems: 'center',
     justifyContent: 'center',
   },
