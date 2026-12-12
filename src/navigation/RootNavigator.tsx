@@ -15,6 +15,7 @@ import { hydrateFavorites } from '@/features/countries/store/favoritesSlice';
 import { hydrateJournal } from '@/features/journal/store/journalSlice';
 import { AllJournalsScreen } from '@/features/journal/screens/AllJournalsScreen';
 import { TravelJournalScreen } from '@/features/journal/screens/TravelJournalScreen';
+import { hydrateWishlist } from '@/features/places/store/wishlistSlice';
 import { EditProfileScreen } from '@/features/profile/screens/EditProfileScreen';
 import { hydratePreferences } from '@/features/profile/store/preferencesSlice';
 import { OnboardingScreen } from '@/features/onboarding';
@@ -61,6 +62,7 @@ export const RootNavigator: React.FC = () => {
     dispatch(restoreSession());
     dispatch(hydrateFavorites());
     dispatch(hydrateJournal());
+    dispatch(hydrateWishlist());
     dispatch(hydratePreferences());
 
     // Recover picked photo if Android killed Expo Go while Gallery/Camera was open.

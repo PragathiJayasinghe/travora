@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import App from '../App';
 import { countriesApi } from '@/features/countries/api/countriesApi';
+import { placesApi } from '@/features/places';
 import { AppStore, createAppStore } from '@/store';
 import { JournalEntriesByCountry } from '@/storage/journalStorage';
 import {
@@ -101,6 +102,7 @@ afterEach(async () => {
   }
   if (activeStore) {
     activeStore.dispatch(countriesApi.util.resetApiState());
+    activeStore.dispatch(placesApi.util.resetApiState());
     activeStore = undefined;
   }
   await flush(1);
