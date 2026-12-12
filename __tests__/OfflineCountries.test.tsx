@@ -7,6 +7,7 @@ import {
   countriesApi,
   deduplicateAndSortCountries,
 } from '@/features/countries/api/countriesApi';
+import { placesApi } from '@/features/places';
 import { AppStore, createAppStore } from '@/store';
 import {
   byTestId,
@@ -122,6 +123,7 @@ afterEach(async () => {
   }
   if (activeStore) {
     activeStore.dispatch(countriesApi.util.resetApiState());
+    activeStore.dispatch(placesApi.util.resetApiState());
     activeStore = undefined;
   }
   await flush(1);

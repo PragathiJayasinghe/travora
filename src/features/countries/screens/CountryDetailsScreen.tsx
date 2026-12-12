@@ -1,5 +1,11 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, RefreshControl, StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Alert,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import {
   AppCard,
@@ -20,11 +26,18 @@ import {
   deleteJournalEntryAndPersist,
   selectJournalEntriesForCountry,
 } from '@/features/journal/store/journalSlice';
+import {
+  PlaceCard,
+  selectWishlistPlaces,
+  toggleWishlistPlaceAndPersist,
+  useGetPlacesByCountryQuery,
+  VisitingPlace,
+} from '@/features/places';
 import { selectIsUsingOfflineCache } from '@/features/profile/store/preferencesSlice';
 import type { RootStackScreenProps } from '@/navigation/types';
 import { JournalEntry } from '@/storage/journalStorage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { colors, layout, radius, spacing } from '@/theme';
+import { layout, radius, spacing, useAppTheme } from '@/theme';
 import { useGetCountryByCodeQuery } from '../api/countriesApi';
 import { CountryHero } from '../components/CountryHero';
 import { CountryIdentityCard } from '../components/CountryIdentityCard';
@@ -57,11 +70,17 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
 }) => {
   const { cca3 } = route.params;
   const dispatch = useAppDispatch();
+  const { colors } = useAppTheme();
 
   const isFavorite = useAppSelector((state) => selectIsFavorite(state, cca3));
   const isUsingOfflineCache = useAppSelector(selectIsUsingOfflineCache);
   const memories = useAppSelector((state) =>
     selectJournalEntriesForCountry(state, cca3),
+  );
+  const wishlistPlaces = useAppSelector(selectWishlistPlaces);
+  const wishlistedIds = useMemo(
+    () => new Set(wishlistPlaces.map((item) => item.id)),
+    [wishlistPlaces],
   );
   const [showFavoritePrompt, setShowFavoritePrompt] = useState(false);
 
@@ -72,6 +91,20 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
     isError,
     refetch,
   } = useGetCountryByCodeQuery(cca3);
+
+  const {
+    data: places = [],
+    isLoading: isLoadingPlaces,
+    isError: isPlacesError,
+    refetch: refetchPlaces,
+  } = useGetPlacesByCountryQuery(
+    {
+      cca3,
+      countryName: country?.name ?? '',
+      capital: country?.capital ?? undefined,
+    },
+    { skip: !country?.name },
+  );
 
   // Dismiss the non-favourite journal notice automatically once saved.
   useEffect(() => {
@@ -88,9 +121,19 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
     dispatch(toggleFavoriteAndPersist(cca3));
   }, [cca3, dispatch]);
 
+  const handleToggleWishlistPlace = useCallback(
+    (place: VisitingPlace) => {
+      dispatch(toggleWishlistPlaceAndPersist(place));
+    },
+    [dispatch],
+  );
+
   const handleRefresh = useCallback(() => {
     refetch();
-  }, [refetch]);
+    if (country?.name) {
+      refetchPlaces();
+    }
+  }, [country?.name, refetch, refetchPlaces]);
 
   const handleOpenJournal = useCallback(() => {
     if (!isFavorite) {
@@ -309,6 +352,56 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
           </AppCard>
         </View>
 
+        {/* Places to Visit section */}
+        <View style={styles.section} testID="country-places-section">
+          <SectionHeader
+            title="Places to Visit"
+            subtitle={
+              places.length > 0
+                ? `${places.length} top ${places.length === 1 ? 'spot' : 'spots'} to add to your wishlist`
+                : `Top landmarks and attractions in ${country.name}`
+            }
+          />
+
+          {isLoadingPlaces ? (
+            <AppCard padding="md" borderRadiusSize="lg" shadow="sm">
+              <LoadingIndicator message={`Finding places in ${country.name}...`} />
+            </AppCard>
+          ) : isPlacesError ? (
+            <AppCard padding="md" borderRadiusSize="lg" shadow="sm">
+              <ErrorState
+                title="Could not load visiting places"
+                message="Check your connection and try again."
+                onRetry={refetchPlaces}
+              />
+            </AppCard>
+          ) : places.length === 0 ? (
+            <AppCard padding="md" borderRadiusSize="lg" shadow="sm">
+              <EmptyState
+                icon="map-pin"
+                title="No places found yet"
+                description={`We couldn't find attraction highlights for ${country.name} right now.`}
+              />
+            </AppCard>
+          ) : (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.placesCarousel}
+            >
+              {places.map((place) => (
+                <PlaceCard
+                  key={place.id}
+                  place={place}
+                  variant="carousel"
+                  isWishlisted={wishlistedIds.has(place.id)}
+                  onToggleWishlist={handleToggleWishlistPlace}
+                />
+              ))}
+            </ScrollView>
+          )}
+        </View>
+
         {/* Your Travel Memories section */}
         <View style={styles.section} testID="country-memories-section">
           <SectionHeader
@@ -351,7 +444,13 @@ export const CountryDetailsScreen: React.FC<CountryDetailsScreenProps> = ({
           {showFavoritePrompt && !isFavorite ? (
             <View
               accessibilityRole="alert"
-              style={styles.favoriteNotice}
+              style={[
+                styles.favoriteNotice,
+                {
+                  backgroundColor: colors.primarySoft,
+                  borderColor: colors.secondary,
+                },
+              ]}
               testID="journal-favorite-required-notice"
             >
               <View style={styles.noticeRow}>
@@ -426,14 +525,16 @@ const styles = StyleSheet.create({
   memoriesList: {
     gap: spacing.md,
   },
+  placesCarousel: {
+    gap: spacing.md,
+    paddingVertical: spacing.xs,
+  },
   journalSection: {
     marginTop: spacing.xl,
     gap: spacing.md,
   },
   favoriteNotice: {
-    backgroundColor: colors.primarySoft,
     borderWidth: 1,
-    borderColor: colors.secondary,
     borderRadius: radius.md,
     padding: spacing.md,
     gap: spacing.xs,
