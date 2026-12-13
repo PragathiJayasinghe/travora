@@ -1,7 +1,7 @@
 # Travora — Travel & Countries Discovery App
 
 **IN3210 Mobile Applications Development — Assignment 2**  
-- **Student Index:** `234093X`  
+- **Index:** `234093X`  
 - **Domain (last digit `3`):** Travel & Countries  
 - **Mandatory Twist (2nd-last digit `9`):** Personal Notes & Photos  
 - **Bonus Feature:** Dark Mode toggle persisted across app restarts  
