@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Image, ImageSourcePropType, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AppText, BackButton, IconButton } from '@/components';
+import { AnimatedFavouriteButton, AppText, BackButton } from '@/components';
 import { colors, radius, spacing } from '@/theme';
 import { Country } from '../types/country.types';
 
@@ -77,18 +77,16 @@ export const CountryHero: React.FC<CountryHeroProps> = ({
           accessibilityLabel="Go back"
         />
 
-        <IconButton
-          icon="heart"
-          variant={isFavorite ? 'filled' : 'overlay'}
-          size="sm"
-          iconColor={isFavorite ? 'textOnPrimary' : 'textPrimary'}
+        <AnimatedFavouriteButton
+          isFavorite={isFavorite}
           onPress={onToggleFavorite}
+          size="sm"
+          variant="overlay"
           accessibilityLabel={
             isFavorite
               ? `Remove ${country.name} from favourites`
               : `Add ${country.name} to favourites`
           }
-          accessibilityState={{ selected: isFavorite }}
           testID="country-details-favorite-button"
         />
       </View>

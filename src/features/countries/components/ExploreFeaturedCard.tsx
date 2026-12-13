@@ -7,7 +7,12 @@ import {
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { AppCard, AppText, CaptionText, IconButton } from '@/components';
+import {
+  AnimatedFavouriteButton,
+  AppCard,
+  AppText,
+  CaptionText,
+} from '@/components';
 import { colors, radius, spacing } from '@/theme';
 import { Country } from '../types/country.types';
 
@@ -143,18 +148,16 @@ export const ExploreFeaturedCard: React.FC<ExploreFeaturedCardProps> = ({
         </Pressable>
 
         <View style={styles.favoriteOverlay}>
-          <IconButton
-            icon="heart"
-            variant={isFavorite ? 'filled' : 'overlay'}
-            size="sm"
-            iconColor={isFavorite ? 'textOnPrimary' : 'textPrimary'}
+          <AnimatedFavouriteButton
+            isFavorite={isFavorite}
             onPress={() => onToggleFavorite(country.cca3)}
+            size="sm"
+            variant="overlay"
             accessibilityLabel={
               isFavorite
                 ? `Remove ${country.name} from favourites`
                 : `Add ${country.name} to favourites`
             }
-            accessibilityState={{ selected: isFavorite }}
             testID={`featured-favorite-${country.cca3}`}
           />
         </View>
