@@ -4,7 +4,10 @@
 - **Index:** `234093X`  
 - **Domain (last digit `3`):** Travel & Countries  
 - **Mandatory Twist (2nd-last digit `9`):** Personal Notes & Photos  
-- **Bonus Feature:** Dark Mode toggle persisted across app restarts  
+- **Bonus Features (all 3 implemented):**
+  - Persisted Dark Mode toggle remembered across app restarts
+  - Smooth React Native Reanimated interactions (`AnimatedFavouriteButton` + Featured card entrance)
+  - Component tests with React Native Testing Library (`@testing-library/react-native`) in addition to the core Jest suite
 
 Travora is a cross-platform mobile application built with **React Native (0.88.2)**, **Expo SDK 58**, and **TypeScript**. Users can sign in securely, explore countries around the globe, discover top visiting places, build a favourite countries & places wishlist, and keep a persistent **Personal Travel Journal** with notes and camera/gallery photos attached to their favourite countries.
 
@@ -49,9 +52,10 @@ Travora is a cross-platform mobile application built with **React Native (0.88.2
    - Selected photos are copied into persistent app storage (`expo-file-system` under `travora-journal/`) so images survive app restarts and temporary cache cleanup.
    - Notes and photos are displayed directly on **Country Details**, **Travel Journal**, and **All Journals**, and can be edited or deleted (deleting an entry cleans up its stored photo file).
 
-5. **Bonus Feature — Persisted Dark Mode**
-   - Toggle **Dark mode** inside **Profile → Application Settings**.
-   - Persisted under `@travora/user_preferences` in `AsyncStorage` and restored automatically on startup, updating `ThemeProvider`, `StatusBar`, React Navigation themes, tab bar, and all UI components.
+5. **Bonus Features (All 3 Implemented)**
+   - **Persisted Dark Mode:** Toggle **Dark mode** inside **Profile → Application Settings**. Persisted under `@travora/user_preferences` in `AsyncStorage` and restored automatically on startup, updating `ThemeProvider`, `StatusBar`, React Navigation themes, tab bar, and all UI components ([DarkMode.test.tsx](__tests__/DarkMode.test.tsx)).
+   - **Smooth React Native Reanimated Interactions:** Powered by `react-native-reanimated`, [AnimatedFavouriteButton.tsx](src/components/common/AnimatedFavouriteButton.tsx) delivers a spring bounce and Ocean Blue halo pulse on favourite toggles (respecting OS Reduce Motion and cancelling in-flight animations on rapid taps) across Country Details, Explore, and Favourites, alongside a subtle `FadeInDown` Featured Destination entrance ([AnimatedFavouriteButton.test.tsx](__tests__/AnimatedFavouriteButton.test.tsx)).
+   - **React Native Testing Library Component Tests:** Built with `@testing-library/react-native` (`14.1.1`) and a shared [renderWithProviders.tsx](test/renderWithProviders.tsx) helper, adding 5 dedicated RNTL component test suites (10 tests) in `__tests__/components/` covering `LoginScreen`, `ExploreCountryCard`, `CountryDetailsScreen`, `JournalEntryCard`, and `FavouritesScreen` Wishlist Places.
 
 6. **Profile & Offline Support**
    - Edit Profile screen supporting profile photo updates (camera/gallery, persisted via `expo-file-system`), password update, and read-only username display.
@@ -136,5 +140,5 @@ Scan the QR code in **Expo Go** (use `npx expo start --tunnel` if your phone and
 ```bash
 npx tsc --noEmit                     # TypeScript check
 npx eslint .                         # ESLint check
-npx jest --watchAll=false --forceExit # Run all 20 Jest test suites (84 tests)
+npx jest --watchAll=false --forceExit # Run all 26 Jest test suites (99 tests, including 5 RNTL component suites)
 ```

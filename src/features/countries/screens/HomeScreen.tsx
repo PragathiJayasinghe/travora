@@ -6,6 +6,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import {
   CaptionText,
   EmptyState,
@@ -54,6 +55,7 @@ type HomeScreenProps = MainTabScreenProps<'Explore'>;
 export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
   const dispatch = useAppDispatch();
   const { colors } = useAppTheme();
+  const reducedMotion = useReducedMotion();
   const user = useAppSelector(selectCurrentUser);
   const favoriteIds = useAppSelector(selectFavoriteIds);
   const isUsingOfflineCache = useAppSelector(selectIsUsingOfflineCache);
@@ -283,7 +285,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
       ) : (
         <>
           {featuredCountry ? (
-            <View style={styles.section}>
+            <Animated.View
+              entering={reducedMotion ? undefined : FadeInDown.duration(320)}
+              style={styles.section}
+            >
               <SectionHeader title="Featured Destination" />
               <ExploreFeaturedCard
                 country={featuredCountry}
@@ -292,7 +297,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
                 onToggleFavorite={handleToggleFavorite}
                 onPress={handleSelectCountry}
               />
-            </View>
+            </Animated.View>
           ) : null}
 
           <PopularCountriesSection
