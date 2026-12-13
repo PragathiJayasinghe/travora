@@ -6,7 +6,12 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { AppCard, AppText, CaptionText, IconButton } from '@/components';
+import {
+  AnimatedFavouriteButton,
+  AppCard,
+  AppText,
+  CaptionText,
+} from '@/components';
 import { colors, fontFamilies, spacing } from '@/theme';
 import { Country } from '../types/country.types';
 
@@ -107,18 +112,16 @@ export const ExploreCountryCard: React.FC<ExploreCountryCardProps> = React.memo(
           </Pressable>
 
           <View style={styles.favoriteButton}>
-            <IconButton
-              icon="heart"
-              variant={isFavorite ? 'filled' : 'overlay'}
-              size="sm"
-              iconColor={isFavorite ? 'textOnPrimary' : 'textPrimary'}
+            <AnimatedFavouriteButton
+              isFavorite={isFavorite}
               onPress={() => onToggleFavorite(country.cca3)}
+              size="sm"
+              variant="overlay"
               accessibilityLabel={
                 isFavorite
                   ? `Remove ${country.name} from favourites`
                   : `Add ${country.name} to favourites`
               }
-              accessibilityState={{ selected: isFavorite }}
               testID={`country-favorite-${country.cca3}`}
             />
           </View>

@@ -20,6 +20,13 @@ export type {
   IconButtonSize,
 } from './common/IconButton';
 
+export { AnimatedFavouriteButton } from './common/AnimatedFavouriteButton';
+export type {
+  AnimatedFavouriteButtonProps,
+  AnimatedFavouriteButtonSize,
+  AnimatedFavouriteButtonVariant,
+} from './common/AnimatedFavouriteButton';
+
 // Typography
 export {
   AppText,

@@ -7,9 +7,14 @@ import {
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { AppCard, AppText, CaptionText } from '@/components';
+import {
+  AnimatedFavouriteButton,
+  AppCard,
+  AppText,
+  CaptionText,
+} from '@/components';
 import { CURATED_COUNTRY_IMAGES } from '@/features/countries/utils/countryFilters';
-import { fontFamilies, radius, spacing, useAppTheme } from '@/theme';
+import { fontFamilies, spacing, useAppTheme } from '@/theme';
 import {
   FavouriteCountryItem,
   formatJournalCountLabel,
@@ -144,20 +149,15 @@ export const FavouriteCountryCard: React.FC<FavouriteCountryCardProps> =
                 </CaptionText>
               </Pressable>
 
-              <Pressable
+              <AnimatedFavouriteButton
+                isFavorite
                 onPress={() => onRemoveFavorite(cca3, displayName)}
-                accessibilityRole="button"
+                size="sm"
+                variant="surface"
                 accessibilityLabel={`Remove ${displayName} from favourites`}
                 testID={`favourite-remove-${cca3}`}
-                hitSlop={10}
-                style={({ pressed }) => [
-                  styles.heartButton,
-                  { backgroundColor: colors.primary },
-                  pressed ? styles.heartPressed : undefined,
-                ]}
-              >
-                <Feather name="heart" size={14} color={colors.textOnPrimary} />
-              </Pressable>
+                style={styles.heartButton}
+              />
             </View>
 
             <View style={styles.bottomRow}>
@@ -248,15 +248,8 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   heartButton: {
-    width: 30,
-    height: 30,
-    borderRadius: radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  heartPressed: {
-    opacity: 0.85,
-    transform: [{ scale: 0.92 }],
+    marginTop: -spacing.xs,
+    marginRight: -spacing.xs,
   },
   bottomRow: {
     flexDirection: 'row',
