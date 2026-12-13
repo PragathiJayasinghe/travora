@@ -73,6 +73,54 @@ Travora is a cross-platform mobile application built with **React Native (0.88.2
 
 ---
 
+## Architecture Overview
+
+Travora follows a **layered, feature-based architecture** that cleanly decouples UI rendering, navigation, Redux state/caching, and device/network persistence:
+
+```mermaid
+flowchart TD
+    subgraph UI["Presentation Layer (src/features/*/screens, src/components, src/theme)"]
+        AuthUI["Onboarding · Login · Register"]
+        TabsUI["MainTabs: Explore · Journals · Favourites · Profile"]
+        DetailUI["CountryDetails · TravelJournal · EditProfile"]
+        Theme["ThemeProvider (Light / Dark tokens + Feather Icons)"]
+    end
+
+    subgraph Nav["Navigation Layer (src/navigation)"]
+        RootNav["RootNavigator (Typed Native Stack + Auth Guard)"]
+    end
+
+    subgraph State["State & Data Layer (src/store)"]
+        RTKQ["RTK Query: countriesApi · placesApi"]
+        Slices["Redux Slices & Thunks: auth · favorites · journal · wishlist · preferences"]
+    end
+
+    subgraph Infra["External APIs & Device Persistence (src/storage)"]
+        APIs["DummyJSON · API Countries · Wikipedia API"]
+        Secure["Expo SecureStore (Keychain / Keystore — Auth Tokens Only)"]
+        Local["AsyncStorage (Favourites, Wishlist, Journal Notes, Dark Mode, Offline Cache)"]
+        FS["Expo FileSystem (Persistent Journal & Profile Photos)"]
+    end
+
+    UI --> RootNav
+    UI --> State
+    Theme -.-> UI
+    RTKQ --> APIs
+    RTKQ <--> Local
+    Slices --> APIs
+    Slices <--> Secure
+    Slices <--> Local
+    Slices <--> FS
+```
+
+### Architectural Layers
+- **Presentation (`src/components/`, `src/theme/`, `src/features/*/screens/`):** Stateless reusable UI primitives, Reanimated interactions (`AnimatedFavouriteButton`), centralized light/dark theme tokens (`useAppTheme`), and feature screens.
+- **Navigation (`src/navigation/`):** `RootNavigator` enforces a clean auth boundary (unauthenticated `Onboarding`/`Login`/`Register` stack vs. authenticated `MainTabs` + `CountryDetails`/`TravelJournal`/`EditProfile` stack) with strictly typed route params (`RootStackParamList`, `MainTabParamList`).
+- **State & Async Logic (`src/store/`, `src/features/*/store/`, `src/features/*/api/`):** Redux Toolkit store combining RTK Query (`countriesApi`, `placesApi`) for cached remote fetching with offline fallback, and Async Thunks for authentication and persisted user state.
+- **Storage & Device Services (`src/storage/`, `src/features/*/services/`):** Strictly separates sensitive auth tokens (`expo-secure-store`) from non-sensitive user data (`AsyncStorage`) and permanent photo files (`expo-file-system`).
+
+---
+
 ## State Management Choice
 
 Travora uses **Redux Toolkit** combining **RTK Query** and **Async Thunks**:
