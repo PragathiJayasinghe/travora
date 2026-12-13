@@ -1,12 +1,28 @@
 # Travora — Travel & Countries Discovery App
 
 **IN3210 Mobile Applications Development — Assignment 2**  
-- **Student Index:** `234093`  
+- **Student Index:** `234093X`  
 - **Domain (last digit `3`):** Travel & Countries  
 - **Mandatory Twist (2nd-last digit `9`):** Personal Notes & Photos  
 - **Bonus Feature:** Dark Mode toggle persisted across app restarts  
 
 Travora is a cross-platform mobile application built with **React Native (0.88.2)**, **Expo SDK 58**, and **TypeScript**. Users can sign in securely, explore countries around the globe, discover top visiting places, build a favourite countries & places wishlist, and keep a persistent **Personal Travel Journal** with notes and camera/gallery photos attached to their favourite countries.
+
+---
+
+## Screenshots
+
+| Onboarding (Welcome) | Login | Explore / Home |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/onboarding.jpg" alt="Travora Onboarding Screen" width="240" /> | <img src="docs/screenshots/login.jpg" alt="Travora Login Screen" width="240" /> | <img src="docs/screenshots/explore.jpg" alt="Travora Explore Screen" width="240" /> |
+
+| Country Details | Favourites | Personal Travel Journals |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/country-details.jpg" alt="Travora Country Details Screen" width="240" /> | <img src="docs/screenshots/favourites.jpg" alt="Travora Favourites Screen" width="240" /> | <img src="docs/screenshots/travel-journals.jpg" alt="Travora Personal Travel Journals Screen" width="240" /> |
+
+| Profile & Settings |
+| :---: |
+| <img src="docs/screenshots/profile.jpg" alt="Travora Profile Screen" width="240" /> |
 
 ---
 
